@@ -304,7 +304,7 @@ main()
 	if [ ! -f $RESULTFOLDER/dsistudio/bedpostX.fib.gz ]; then
 		dt=$(date '+%Y/%m/%d %H:%M:%S');
 		echo "$dt $SUB: export bedpostx results into DSI Studio file format started"
-		run_matlab "addpath('$NIFTITOOLS'),addpath('$BINDIR/matlab_scripts'),msp_bedpostx2trackvis('$RESULTFOLDER'),exit"
+		run_matlab "addpath('$NIFTITOOLS'),addpath('$BINDIR/matlab'),bcp_bedpostx2trackvis('$RESULTFOLDER'),exit"
 		gzip $RESULTFOLDER/dsistudio/bedpostX.fib
 		chmod 660 $RESULTFOLDER/dsistudio/bedpostX.fib.gz
 		dt=$(date '+%Y/%m/%d %H:%M:%S');
@@ -489,7 +489,7 @@ noddimatlab_function()
 	cd $DATA/NODDI
 	gunzip NODDI_DWI.nii.gz
 	gunzip roi_mask.nii.gz
-	run_matlab "addpath('$BINDIR/matlab_scripts'),addpath(genpath('$NIFTILIBDIR')),addpath(genpath('$NODDIMATLABDIR')),msp_cspine_noddi('$DATA/NODDI','roi_mask'),exit"
+	run_matlab "addpath('$BINDIR/matlab'),addpath(genpath('$NIFTILIBDIR')),addpath(genpath('$NODDIMATLABDIR')),bcp_noddi('$DATA/NODDI','roi_mask'),exit"
 	gzip NODDI_DWI.nii
 	gzip roi_mask.nii
 	gzip matlab-toolbox/*.nii
