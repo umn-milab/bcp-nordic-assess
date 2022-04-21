@@ -1,0 +1,12 @@
+# Set default variables for paths to necessary installed programs
+
+# All variables listed in the EXAMPLE needs to be set properly
+# We recomend to set your own personal config file as:
+# ~/.bcp-nordic-assess/config
+
+# EXAMPLE
+# export NIFTITOOLS=~/toolbox/matlab/NIfTI_tools
+# export MATLABDIR=/opt/local/matlab2017b
+# export SPM=~/toolbox/matlab/spm12
+# export NODDIMATLABDIR=~/toolbox/matlab/NODDI_toolbox_v1.05
+# export NIFTILIBDIR=~/toolbox/matlab/nifti_matlab-master

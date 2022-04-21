@@ -1,17 +1,10 @@
 #!/bin/bash
 NIIFOLDER=$1
 RESULTFOLDER=$2
-NORDICFOLDER=$3
+PREPROCFOLDER=$3
 SUB=$4
 PROTOCOL=$5
 MODFILEFOLDER=$6
-
-NIFTITOOLS=/home/range1-raid1/labounek/toolbox/matlab/NIfTI_tools
-BINDIR=/home/range1-raid1/labounek/bin
-MATLABDIR=/opt/local/matlab2017b
-SPM=/home/range1-raid1/labounek/toolbox/matlab/spm12
-NODDIMATLABDIR=/home/range1-raid1/labounek/toolbox/matlab/NODDI_toolbox_v1.05
-NIFTILIBDIR=/home/range1-raid1/labounek/toolbox/matlab/nifti_matlab-master
 
 MODFILEFOLDER=$MODFILEFOLDER/$PROTOCOL/$SUB
 
@@ -49,18 +42,18 @@ run_matlab()
 main()
 {
 	if [ $PROTOCOL == "dmri79-nordic" ];then
-		if [ -f $NORDICFOLDER/B_NORDIC_2*DWIdir79AP*.nii.gz ];then
-			DMRI_AP=$NORDICFOLDER/B_NORDIC_2*DWIdir79AP*.nii.gz
-			DMRI_PA=$NORDICFOLDER/B_NORDIC_2*DWIdir79PA*.nii.gz
-		elif [ -f $NORDICFOLDER/A_NORDIC_2*DWIdir79AP*.nii.gz ];then
-			DMRI_AP=$NORDICFOLDER/A_NORDIC_2*DWIdir79AP*.nii.gz
-			DMRI_PA=$NORDICFOLDER/A_NORDIC_2*DWIdir79PA*.nii.gz
-		elif [ -f $NORDICFOLDER/NORDIC_2*DWIdir79AP*_flip.nii.gz ];then
-			DMRI_AP=$NORDICFOLDER/NORDIC_2*DWIdir79AP*_flip.nii.gz
-			DMRI_PA=$NORDICFOLDER/NORDIC_2*DWIdir79PA*_flip.nii.gz
+		if [ -f $PREPROCFOLDER/B_NORDIC_2*DWIdir79AP*.nii.gz ];then
+			DMRI_AP=$PREPROCFOLDER/B_NORDIC_2*DWIdir79AP*.nii.gz
+			DMRI_PA=$PREPROCFOLDER/B_NORDIC_2*DWIdir79PA*.nii.gz
+		elif [ -f $PREPROCFOLDER/A_NORDIC_2*DWIdir79AP*.nii.gz ];then
+			DMRI_AP=$PREPROCFOLDER/A_NORDIC_2*DWIdir79AP*.nii.gz
+			DMRI_PA=$PREPROCFOLDER/A_NORDIC_2*DWIdir79PA*.nii.gz
+		elif [ -f $PREPROCFOLDER/NORDIC_2*DWIdir79AP*_flip.nii.gz ];then
+			DMRI_AP=$PREPROCFOLDER/NORDIC_2*DWIdir79AP*_flip.nii.gz
+			DMRI_PA=$PREPROCFOLDER/NORDIC_2*DWIdir79PA*_flip.nii.gz
 		else
-			DMRI_AP=$NORDICFOLDER/NORDIC_2*DWIdir79AP*.nii.gz
-			DMRI_PA=$NORDICFOLDER/NORDIC_2*DWIdir79PA*.nii.gz
+			DMRI_AP=$PREPROCFOLDER/NORDIC_2*DWIdir79AP*.nii.gz
+			DMRI_PA=$PREPROCFOLDER/NORDIC_2*DWIdir79PA*.nii.gz
 		fi
 		READOUT=0.09174
 		BVAL_AP=$NIIFOLDER/2*DWIdir79AP*.bval
@@ -68,18 +61,18 @@ main()
 		BVEC_AP=$NIIFOLDER/2*DWIdir79AP*.bvec
 		BVEC_PA=$NIIFOLDER/2*DWIdir79PA*.bvec
 	elif [ $PROTOCOL == "dmri-6shell-nordic" ];then
-		if [ -f $NORDICFOLDER/B_NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz ];then
-			DMRI_AP=$NORDICFOLDER/B_NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz
-			DMRI_PA=$NORDICFOLDER/B_NORDIC_2*DWIPAbHCPpilotoption16shell*.nii.gz
-		elif [ -f $NORDICFOLDER/A_NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz ];then
-			DMRI_AP=$NORDICFOLDER/A_NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz
-			DMRI_PA=$NORDICFOLDER/A_NORDIC_2*DWIPAbHCPpilotoption16shell*.nii.gz
-		elif [ -f $NORDICFOLDER/NORDIC_2*DWIAPbHCPpilotoption16shell*_flip.nii.gz ];then
-			DMRI_AP=$NORDICFOLDER/NORDIC_2*DWIAPbHCPpilotoption16shell*_flip.nii.gz
-			DMRI_PA=$NORDICFOLDER/NORDIC_2*DWIPAbHCPpilotoption16shell*_flip.nii.gz
+		if [ -f $PREPROCFOLDER/B_NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz ];then
+			DMRI_AP=$PREPROCFOLDER/B_NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz
+			DMRI_PA=$PREPROCFOLDER/B_NORDIC_2*DWIPAbHCPpilotoption16shell*.nii.gz
+		elif [ -f $PREPROCFOLDER/A_NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz ];then
+			DMRI_AP=$PREPROCFOLDER/A_NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz
+			DMRI_PA=$PREPROCFOLDER/A_NORDIC_2*DWIPAbHCPpilotoption16shell*.nii.gz
+		elif [ -f $PREPROCFOLDER/NORDIC_2*DWIAPbHCPpilotoption16shell*_flip.nii.gz ];then
+			DMRI_AP=$PREPROCFOLDER/NORDIC_2*DWIAPbHCPpilotoption16shell*_flip.nii.gz
+			DMRI_PA=$PREPROCFOLDER/NORDIC_2*DWIPAbHCPpilotoption16shell*_flip.nii.gz
 		else
-			DMRI_AP=$NORDICFOLDER/NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz
-			DMRI_PA=$NORDICFOLDER/NORDIC_2*DWIPAbHCPpilotoption16shell*.nii.gz
+			DMRI_AP=$PREPROCFOLDER/NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz
+			DMRI_PA=$PREPROCFOLDER/NORDIC_2*DWIPAbHCPpilotoption16shell*.nii.gz
 		fi
 		READOUT=0.09452
 		BVAL_AP=$NIIFOLDER/2*DWIAPbHCPpilotoption16shell*.bval
@@ -87,15 +80,12 @@ main()
 		BVEC_AP=$NIIFOLDER/2*DWIAPbHCPpilotoption16shell*.bvec
 		BVEC_PA=$NIIFOLDER/2*DWIPAbHCPpilotoption16shell*.bvec
 	elif [ $PROTOCOL == "dmri79-offline" ];then
-		if [ -f $NORDICFOLDER/B_offline_2*DWIdir79AP*.nii.gz ];then
-			DMRI_AP=$NORDICFOLDER/B_offline_2*DWIdir79AP*.nii.gz
-			DMRI_PA=$NORDICFOLDER/B_offline_2*DWIdir79PA*.nii.gz
-		elif [ -f $NORDICFOLDER/A_offline_2*DWIdir79AP*.nii.gz ];then
-			DMRI_AP=$NORDICFOLDER/A_offline_2*DWIdir79AP*.nii.gz
-			DMRI_PA=$NORDICFOLDER/A_offline_2*DWIdir79PA*.nii.gz
+		if [ -f $PREPROCFOLDER/A_offline_2*DWIdir79AP*.nii.gz ];then
+			DMRI_AP=$PREPROCFOLDER/A_offline_2*DWIdir79AP*.nii.gz
+			DMRI_PA=$PREPROCFOLDER/A_offline_2*DWIdir79PA*.nii.gz
 		else
-			DMRI_AP=$NORDICFOLDER/offline_2*DWIdir79AP*.nii.gz
-			DMRI_PA=$NORDICFOLDER/offline_2*DWIdir79PA*.nii.gz
+			DMRI_AP=$PREPROCFOLDER/offline_2*DWIdir79AP*.nii.gz
+			DMRI_PA=$PREPROCFOLDER/offline_2*DWIdir79PA*.nii.gz
 		fi
 		READOUT=0.09174
 		BVAL_AP=$NIIFOLDER/2*DWIdir79AP*.bval
@@ -103,15 +93,12 @@ main()
 		BVEC_AP=$NIIFOLDER/2*DWIdir79AP*.bvec
 		BVEC_PA=$NIIFOLDER/2*DWIdir79PA*.bvec
 	elif [ $PROTOCOL == "dmri-6shell-offline" ];then
-		if [ -f $NORDICFOLDER/B_offline_2*DWIAPbHCPpilotoption16shell*.nii.gz ];then
-			DMRI_AP=$NORDICFOLDER/B_offline_2*DWIAPbHCPpilotoption16shell*.nii.gz
-			DMRI_PA=$NORDICFOLDER/B_offline_2*DWIPAbHCPpilotoption16shell*.nii.gz
-		elif [ -f $NORDICFOLDER/A_offline_2*DWIAPbHCPpilotoption16shell*.nii.gz ];then
-			DMRI_AP=$NORDICFOLDER/A_offline_2*DWIAPbHCPpilotoption16shell*.nii.gz
-			DMRI_PA=$NORDICFOLDER/A_offline_2*DWIPAbHCPpilotoption16shell*.nii.gz
+		if [ -f $PREPROCFOLDER/A_offline_2*DWIAPbHCPpilotoption16shell*.nii.gz ];then
+			DMRI_AP=$PREPROCFOLDER/A_offline_2*DWIAPbHCPpilotoption16shell*.nii.gz
+			DMRI_PA=$PREPROCFOLDER/A_offline_2*DWIPAbHCPpilotoption16shell*.nii.gz
 		else
-			DMRI_AP=$NORDICFOLDER/offline_2*DWIAPbHCPpilotoption16shell*.nii.gz
-			DMRI_PA=$NORDICFOLDER/offline_2*DWIPAbHCPpilotoption16shell*.nii.gz
+			DMRI_AP=$PREPROCFOLDER/offline_2*DWIAPbHCPpilotoption16shell*.nii.gz
+			DMRI_PA=$PREPROCFOLDER/offline_2*DWIPAbHCPpilotoption16shell*.nii.gz
 		fi
 		READOUT=0.09452
 		BVAL_AP=$NIIFOLDER/2*DWIAPbHCPpilotoption16shell*.bval
@@ -300,7 +287,7 @@ main()
 		dt=$(date '+%Y/%m/%d %H:%M:%S');
 		echo "$dt $SUB: JHU-FA to diff registration done"
         fi
-	if [ $HOSTNAME == "atlas12.cmrr.umn.edu" ] || [ $HOSTNAME == "atlas4.cmrr.umn.edu" ] || [ $HOSTNAME == "atlas13.cmrr.umn.edu" ];then
+	if [ $HOSTNAME != "atlas11.cmrr.umn.edu" ] && [ $HOSTNAME != "porto.cmrr.umn.edu" ];then
 		echo "$dt $SUB: terminated prior to bedpostx due to non-working CUDA"
 		exit
 	fi
