@@ -10,3 +10,4 @@
 # export SPM=~/toolbox/matlab/spm12
 # export NODDIMATLABDIR=~/toolbox/matlab/NODDI_toolbox_v1.05
 # export NIFTILIBDIR=~/toolbox/matlab/nifti_matlab-master
+# export ANTSPATH=/usr/local/ants/bin

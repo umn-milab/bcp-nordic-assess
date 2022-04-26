@@ -1,0 +1,52 @@
+#!/bin/bash
+# 20180408-ST001-MNBCP552990-v04-1-12mo 20180419-ST001-MNBCP372377-v02-1-5mo
+# 20180423-ST001-MNBCP726893-v04-1-11mo 20180502-ST001-MNBCP439083-v02-1-4mo
+# 20180401-ST001-MNBCP981664-v03-1-8mo 20180408-ST001-MNBCP552990-v04-1-12mo 20180419-ST001-MNBCP372377-v02-1-5mo 20180504-ST001-MNBCP601017-v02-2-26mo 20180515-ST001-MNBCP629130-2-2-14mo 20180713-ST001-MNBCP380510-v01-1-19mo
+# 20180509-ST001-MNBCP933910-v03-1-15mo 20180711-ST001-MNBCP706050-v01-1-20mo 20180723-ST001-MNBCP629130-v03-1-17mo 20180724-ST001-MNBCP477045-v03-1-16mo 20180806-ST001-MNBCP933910-v03-1-18mo 20180718-ST001-MNBCP439083-v03-1-7mo 20180725-ST001-MNBCP372377-v03-1-8mo
+#for SUB in 20180605-ST001-MNBCP277066-v06-1-24mo 20180625-ST001-MNBCP805063-v06-2-24mo 20180809-ST001-MNBCP985303-v01-1-15mo;do
+PROJECTFOLDER=$1
+RESULTFOLDER=$PROJECTFOLDER/results
+cd $RESULTFOLDER/dmri79
+#for SUB in `ls -d 2*o`;do
+for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do 
+	for NRD in 1;do
+		for PRT in 6shell;do #  dmri79
+			if [[ $SUB == "20180531-ST001-MNBCP470431-v06-1-24mo" && $PRT == "6shell" ]] || [[ $SUB == "20180423-ST001-MNBCP726893-v04-1-11mo" && $NRD -eq 2 && $PRT == "dmri79" ]] || [[ $SUB == "20180510-ST001-MNBCP439999-v02-1-14mo" && $NRD -eq 1 && $PRT == "dmri79" ]] || [[ $SUB == "20181027-ST001-MNBCP682023-v02-1-4mo" && $NRD -eq 1 && $PRT == "dmri79" ]]; then
+				echo "$SUB-$PRT-$NRD: dMRI data of poor quality or non-preprocessed"
+			else
+			    if [ $PRT == "6shell" ]
+			        PRTFOLDER=dmri-$PRT
+			    else
+			        PRTFOLDER=$PRT
+		        fi
+			    if [ $NRD -eq 1 ];then
+	                JOBFOLDER=$RESULTFOLDER/$PRTFOLDER-nordic
+                elif [ $NRD -eq 2 ];then
+	                JOBFOLDER=$RESULTFOLDER/$PRTFOLDER-offline
+                else
+	                JOBFOLDER=$RESULTFOLDER/$PRTFOLDER
+                fi
+                if [ ! -d $JOBFOLDER ];then
+                    mkdir $JOBFOLDER
+                    chmod 770 $JOBFOLDER
+                fi
+                if [ ! -d $JOBFOLDER/log-msi ];then
+                    mkdir $JOBFOLDER/log-msi
+                    chmod 770 $JOBFOLDER/log-msi
+                fi
+                STAGE=1
+			    PBSFILE=$JOBFOLDER/log-msi/msi_bcp_pipeline_stage$STAGE
+			    
+			    echo "#!/bin/bash -l" > $PBSFILE.sh
+                echo "#SBATCH --time=8:00:00" >> $PBSFILE.sh
+                echo "#SBATCH --ntasks=8" >> $PBSFILE.sh
+                echo "#SBATCH --mem=10g" >> $PBSFILE.sh
+                echo "#SBATCH --tmp=10g" >> $PBSFILE.sh
+                echo "#SBATCH --mail-type=ALL" >> $PBSFILE.sh
+                echo "#SBATCH --mail-user=$USER@umn.edu" >> $PBSFILE.sh
+				echo "bcp_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER $STAGE" >> $PBSFILE.sh
+			fi
+		done
+	done
+done
+#  20180510-ST001-MNBCP439999-v02-1-14mo 20180605-ST001-MNBCP277066-v06-1-24mo 20180625-ST001-MNBCP805063-v06-2-24mo
