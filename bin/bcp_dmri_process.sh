@@ -5,6 +5,7 @@ PREPROCFOLDER=$3
 SUB=$4
 PROTOCOL=$5
 MODFILEFOLDER=$6
+STAGE=$7
 
 MODFILEFOLDER=$MODFILEFOLDER/$PROTOCOL/$SUB
 
@@ -154,162 +155,165 @@ main()
 		chmod 770 $RESULTFOLDER/dsistudio
 	fi
 
-	if [ ! -f $RESULTFOLDER/b0.nii.gz ];then
-		diff_prep $DMRI_AP $DMRI_PA $READOUT $RESULTFOLDER $BVAL_AP $BVAL_PA $BVEC_AP $BVEC_PA	$PROTOCOL # Call diff_preop function
-	else
-		echo "${green}$(date +%x_%T): Preprocessing of diffusion data in $RESULTFOLDER folder has been done before.${normal}"
-	fi
-	if [ ! -f $RESULTFOLDER/b0_topup.nii.gz ]; then
-		topup_function $RESULTFOLDER		# Call function for topup
-	else
-		echo "${green}$(date +%x_%T): topup on data in $RESULTFOLDER folder has been done before.${normal}"
-	fi
-	if [ ! -f $RESULTFOLDER/eddy.nii.gz ]; then
-		eddy_function $RESULTFOLDER	# Call function for eddy
-	else
-		echo "${green}$(date +%x_%T): eddy on data in $RESULTFOLDER folder has been done before.${normal}"
-	fi
-	if [ -f $MODFILEFOLDER/eddy.nii.gz ];then
-		echo "Manually modified eddy files have been copied."
-		cp $MODFILEFOLDER/eddy.nii.gz $RESULTFOLDER/eddy.nii.gz
-		cp $MODFILEFOLDER/eddy_input.bval $RESULTFOLDER/eddy_input.bval
-		cp $MODFILEFOLDER/eddy.eddy_rotated_bvecs $RESULTFOLDER/eddy.eddy_rotated_bvecs
-	fi
-	if [ ! -f $RESULTFOLDER/dti_FA.nii.gz ]; then
-		dtifit_function $RESULTFOLDER		# Call function for dtifit
-	else
-		echo "${green}$(date +%x_%T): Estimation of DTI model using dtifit on data in $FOLDER folder is done.${normal}"
-	fi
-	if [ ! -f $RESULTFOLDER/dti_RD.nii.gz ]; then
-		fslmaths $RESULTFOLDER/dti_L2.nii.gz -add $RESULTFOLDER/dti_L3.nii.gz -div 2 $RESULTFOLDER/dti_RD.nii.gz
-	fi
-	if [ ! -L $RESULTFOLDER/dti_AD.nii.gz ]; then
-		cd $RESULTFOLDER
-		ln -s dti_L1.nii.gz dti_AD.nii.gz
-	fi 
-	if [ ! -L $RESULTFOLDER/dsistudio/data.nii.gz ]; then
-		dt=$(date '+%Y/%m/%d %H:%M:%S');
-		echo "$dt $SUB: symbolic link of dmri data into dsistudio folder started"
-		cd $RESULTFOLDER/dsistudio
-		ln -s ../data.nii.gz data.nii.gz
-		ln -s ../bvals bvals
-		ln -s ../bvecs bvecs
-		ln -s ../nodif_brain_mask.nii.gz nodif_brain_mask.nii.gz
-		dt=$(date '+%Y/%m/%d %H:%M:%S');
-		echo "$dt $SUB: symbolic link of dmri data into dsistudio folder done"
-	fi
-	if [ ! -f $RESULTFOLDER/single-shell-1500/data.nii.gz ]; then
-		if [ ! -d $RESULTFOLDER/single-shell-1500 ];then
-			mkdir $RESULTFOLDER/single-shell-1500
-			chmod 770 $RESULTFOLDER/single-shell-1500
-		fi
-		cd $RESULTFOLDER/single-shell-1500
-		dwiextract -fslgrad ../bvecs ../bvals -shells 0,1500 -export_grad_fsl bvecs bvals ../data.nii.gz data.nii.gz
-		ln -s ../nodif_brain_mask.nii.gz nodif_brain_mask.nii.gz 
-	fi
-	if [ ! -f $RESULTFOLDER/single-shell-1500/dti_FA.nii.gz ]; then
-		dtifit_function $RESULTFOLDER/single-shell-1500		# Call function for dtifit
-	else
-		echo "${green}$(date +%x_%T): Estimation of DTI model using dtifit on data in $RESULTFOLDER/single-shell-1500 folder is done.${normal}"
-	fi
-	if [ ! -f $RESULTFOLDER/single-shell-1500/dti_RD.nii.gz ]; then
-		fslmaths $RESULTFOLDER/single-shell-1500/dti_L2.nii.gz -add $RESULTFOLDER/single-shell-1500/dti_L3.nii.gz -div 2 $RESULTFOLDER/single-shell-1500/dti_RD.nii.gz
-	fi
-	if [ ! -L $RESULTFOLDER/single-shell-1500/dti_AD.nii.gz ]; then
-		cd $RESULTFOLDER/single-shell-1500
-		ln -s dti_L1.nii.gz dti_AD.nii.gz
-	fi
-	if [ ! -f $RESULTFOLDER/NODDI/matlab-toolbox/FIT_odi.nii.gz ]; then
-		noddimatlab_function $RESULTFOLDER	# Call function for dtifit
-	else
-		echo "${green}$(date +%x_%T): Estimation of NODDI model using NODDI-MATLAB-Toolbox on data in $RESULTFOLDER folder is done.${normal}"
-	fi
-	if [ ! -f $RESULTFOLDER/diff2jhu_warp.nii.gz ];then
-		dt=$(date '+%Y/%m/%d %H:%M:%S');
-		echo "$dt $SUB: JHU-FA to diff registration started"
-		fsl_reg $RESULTFOLDER/dti_FA.nii.gz $FSLDIR/data/atlases/JHU/JHU-ICBM-FA-1mm.nii.gz $RESULTFOLDER/diff2jhu -FA -e
-		dt=$(date '+%Y/%m/%d %H:%M:%S');
-		echo "$dt $SUB: JHU-FA to diff registration done"
+    if [ $STAGE -eq 1 ] || [ $STAGE -eq 0 ]; then
+	    if [ ! -f $RESULTFOLDER/b0.nii.gz ];then
+		    diff_prep $DMRI_AP $DMRI_PA $READOUT $RESULTFOLDER $BVAL_AP $BVAL_PA $BVEC_AP $BVEC_PA	$PROTOCOL # Call diff_preop function
+	    else
+		    echo "${green}$(date +%x_%T): Preprocessing of diffusion data in $RESULTFOLDER folder has been done before.${normal}"
+	    fi
+	    if [ ! -f $RESULTFOLDER/b0_topup.nii.gz ]; then
+		    topup_function $RESULTFOLDER		# Call function for topup
+	    else
+		    echo "${green}$(date +%x_%T): topup on data in $RESULTFOLDER folder has been done before.${normal}"
+	    fi
+    elif [ $STAGE -eq 2 ] || [ $STAGE -eq 0 ];then
+	    if [ ! -f $RESULTFOLDER/eddy.nii.gz ]; then
+		    eddy_function $RESULTFOLDER	# Call function for eddy
+	    else
+		    echo "${green}$(date +%x_%T): eddy on data in $RESULTFOLDER folder has been done before.${normal}"
+	    fi
+	    if [ -f $MODFILEFOLDER/eddy.nii.gz ];then
+		    echo "Manually modified eddy files have been copied."
+		    cp $MODFILEFOLDER/eddy.nii.gz $RESULTFOLDER/eddy.nii.gz
+		    cp $MODFILEFOLDER/eddy_input.bval $RESULTFOLDER/eddy_input.bval
+		    cp $MODFILEFOLDER/eddy.eddy_rotated_bvecs $RESULTFOLDER/eddy.eddy_rotated_bvecs
+	    fi
+	    if [ ! -f $RESULTFOLDER/dti_FA.nii.gz ]; then
+		    dtifit_function $RESULTFOLDER		# Call function for dtifit
+	    else
+		    echo "${green}$(date +%x_%T): Estimation of DTI model using dtifit on data in $FOLDER folder is done.${normal}"
+	    fi
+	    if [ ! -f $RESULTFOLDER/dti_RD.nii.gz ]; then
+		    fslmaths $RESULTFOLDER/dti_L2.nii.gz -add $RESULTFOLDER/dti_L3.nii.gz -div 2 $RESULTFOLDER/dti_RD.nii.gz
+	    fi
+	    if [ ! -L $RESULTFOLDER/dti_AD.nii.gz ]; then
+		    cd $RESULTFOLDER
+		    ln -s dti_L1.nii.gz dti_AD.nii.gz
+	    fi 
+	    if [ ! -L $RESULTFOLDER/dsistudio/data.nii.gz ]; then
+		    dt=$(date '+%Y/%m/%d %H:%M:%S');
+		    echo "$dt $SUB: symbolic link of dmri data into dsistudio folder started"
+		    cd $RESULTFOLDER/dsistudio
+		    ln -s ../data.nii.gz data.nii.gz
+		    ln -s ../bvals bvals
+		    ln -s ../bvecs bvecs
+		    ln -s ../nodif_brain_mask.nii.gz nodif_brain_mask.nii.gz
+		    dt=$(date '+%Y/%m/%d %H:%M:%S');
+		    echo "$dt $SUB: symbolic link of dmri data into dsistudio folder done"
+	    fi
+	    if [ ! -f $RESULTFOLDER/single-shell-1500/data.nii.gz ]; then
+		    if [ ! -d $RESULTFOLDER/single-shell-1500 ];then
+			    mkdir $RESULTFOLDER/single-shell-1500
+			    chmod 770 $RESULTFOLDER/single-shell-1500
+		    fi
+		    cd $RESULTFOLDER/single-shell-1500
+		    dwiextract -fslgrad ../bvecs ../bvals -shells 0,1500 -export_grad_fsl bvecs bvals ../data.nii.gz data.nii.gz
+		    ln -s ../nodif_brain_mask.nii.gz nodif_brain_mask.nii.gz 
+	    fi
+	    if [ ! -f $RESULTFOLDER/single-shell-1500/dti_FA.nii.gz ]; then
+		    dtifit_function $RESULTFOLDER/single-shell-1500		# Call function for dtifit
+	    else
+		    echo "${green}$(date +%x_%T): Estimation of DTI model using dtifit on data in $RESULTFOLDER/single-shell-1500 folder is done.${normal}"
+	    fi
+	    if [ ! -f $RESULTFOLDER/single-shell-1500/dti_RD.nii.gz ]; then
+		    fslmaths $RESULTFOLDER/single-shell-1500/dti_L2.nii.gz -add $RESULTFOLDER/single-shell-1500/dti_L3.nii.gz -div 2 $RESULTFOLDER/single-shell-1500/dti_RD.nii.gz
+	    fi
+	    if [ ! -L $RESULTFOLDER/single-shell-1500/dti_AD.nii.gz ]; then
+		    cd $RESULTFOLDER/single-shell-1500
+		    ln -s dti_L1.nii.gz dti_AD.nii.gz
+	    fi
+	    if [ ! -f $RESULTFOLDER/NODDI/matlab-toolbox/FIT_odi.nii.gz ]; then
+		    noddimatlab_function $RESULTFOLDER	# Call function for dtifit
+	    else
+		    echo "${green}$(date +%x_%T): Estimation of NODDI model using NODDI-MATLAB-Toolbox on data in $RESULTFOLDER folder is done.${normal}"
+	    fi
+	    if [ ! -f $RESULTFOLDER/diff2jhu_warp.nii.gz ];then
+		    dt=$(date '+%Y/%m/%d %H:%M:%S');
+		    echo "$dt $SUB: JHU-FA to diff registration started"
+		    fsl_reg $RESULTFOLDER/dti_FA.nii.gz $FSLDIR/data/atlases/JHU/JHU-ICBM-FA-1mm.nii.gz $RESULTFOLDER/diff2jhu -FA -e
+		    dt=$(date '+%Y/%m/%d %H:%M:%S');
+		    echo "$dt $SUB: JHU-FA to diff registration done"
+            fi
+            if [ ! -f $RESULTFOLDER/jhu2diff_warp.nii.gz ];then
+		    invwarp -w $RESULTFOLDER/diff2jhu_warp.nii.gz -o $RESULTFOLDER/jhu2diff_warp.nii.gz -r $RESULTFOLDER/dti_FA.nii.gz
+            fi
+            if [ ! -f $RESULTFOLDER/jhu_labels.nii.gz ];then
+		    dt=$(date '+%Y/%m/%d %H:%M:%S');
+		    echo "$dt $SUB: Warp JHU-ICBM atlas to diff space started"
+		    applywarp -i $FSLDIR/data/atlases/JHU/JHU-ICBM-labels-1mm.nii.gz -r $RESULTFOLDER/dti_FA.nii.gz -o $RESULTFOLDER/jhu_labels.nii.gz -w $RESULTFOLDER/jhu2diff_warp.nii.gz --interp=nn
+		    dt=$(date '+%Y/%m/%d %H:%M:%S');
+		    echo "$dt $SUB: Warp JHU-ICBM atlas to diff space done"
+            fi
+	    if [ ! -f $RESULTFOLDER/ants_jhu_labels.nii.gz ];then
+		    dt=$(date '+%Y/%m/%d %H:%M:%S');
+		    echo "$dt $SUB: JHU-FA to diff registration started"
+		    fslmaths $FSLDIR/data/atlases/JHU/JHU-ICBM-FA-1mm.nii.gz -bin $RESULTFOLDER/JHU-ICBM-FA-1mm_mask.nii.gz
+		    DIM=3
+		    II=$FSLDIR/data/atlases/JHU/JHU-ICBM-FA-1mm.nii.gz
+		    JJ=$RESULTFOLDER/dti_FA.nii.gz
+
+		    OUTPUTNAME=$RESULTFOLDER/ants  # define the output prefix
+		    ITS=" -i 100x100x30 " # 3 optimization levels
+
+		    # different transformation models you can choose
+		    TSYNWITHTIME=" -t SyN[0.25,5,0.01] -r Gauss[3,0] " # spatiotemporal (full) diffeomorphism
+		    TGREEDYSYN=" -t SyN[0.15] -r Gauss[3,0] "         # fast symmetric normalization
+		    TELAST=" -t Elast[1] -r Gauss[0.5,3] "           # elastic
+		    TEXP=" -t Exp[0.5,10] -r Gauss[0.5,3] "          # exponential
+
+		    # different metric choices for the user
+		    INTMSQ=" -m MSQ[${II},${JJ},1,0] "
+		    INTMI=" -m MI[${II},${JJ},1,32] "
+		    INTCC=" -m CC[${II},${JJ},1,4] "
+
+		    # these are the forward and backward warps.
+		    INVW=" -i ${OUTPUTNAME}Affine.txt ${OUTPUTNAME}InverseWarp.nii.gz "
+		    FWDW=" ${OUTPUTNAME}Warp.nii.gz ${OUTPUTNAME}Affine.txt "
+
+		    # SETUP HERE THE REGISTRATION
+		    # __________________________________________________________________
+		    INT=$INTCC  # choose a  metric ( here , cross-correlation )
+		    TRAN=$TGREEDYSYN  # choose a transformation
+		    #____________________________________________________________________
+		    
+		    # run the registration
+		    ${ANTSPATH}/ANTS $DIM -o $OUTPUTNAME $ITS $TRAN $INT -x $RESULTFOLDER/JHU-ICBM-FA-1mm_mask.nii.gz
+
+		    # this is how you apply the output transformation
+		    #${ANTSPATH}/WarpImageMultiTransform $DIM ${II} ${OUTPUTNAME}IItoJJ.nii.gz -R ${JJ} $INVW
+		    #${ANTSPATH}/WarpImageMultiTransform $DIM ${JJ} ${OUTPUTNAME}JJtoII.nii.gz -R ${II} $FWDW
+
+		    ${ANTSPATH}/WarpImageMultiTransform $DIM ${II} ${OUTPUTNAME}JHU-ICBM-FA-1mm.nii.gz -R ${JJ} $INVW
+		    ${ANTSPATH}/WarpImageMultiTransform $DIM $FSLDIR/data/atlases/JHU/JHU-ICBM-labels-1mm.nii.gz ${OUTPUTNAME}_jhu_labels.nii.gz -R ${JJ} $INVW --use-NN
+		    
+		    dt=$(date '+%Y/%m/%d %H:%M:%S');
+		    echo "$dt $SUB: JHU-FA to diff registration done"
         fi
-        if [ ! -f $RESULTFOLDER/jhu2diff_warp.nii.gz ];then
-		invwarp -w $RESULTFOLDER/diff2jhu_warp.nii.gz -o $RESULTFOLDER/jhu2diff_warp.nii.gz -r $RESULTFOLDER/dti_FA.nii.gz
-        fi
-        if [ ! -f $RESULTFOLDER/jhu_labels.nii.gz ];then
-		dt=$(date '+%Y/%m/%d %H:%M:%S');
-		echo "$dt $SUB: Warp JHU-ICBM atlas to diff space started"
-		applywarp -i $FSLDIR/data/atlases/JHU/JHU-ICBM-labels-1mm.nii.gz -r $RESULTFOLDER/dti_FA.nii.gz -o $RESULTFOLDER/jhu_labels.nii.gz -w $RESULTFOLDER/jhu2diff_warp.nii.gz --interp=nn
-		dt=$(date '+%Y/%m/%d %H:%M:%S');
-		echo "$dt $SUB: Warp JHU-ICBM atlas to diff space done"
-        fi
-	if [ ! -f $RESULTFOLDER/ants_jhu_labels.nii.gz ];then
-		dt=$(date '+%Y/%m/%d %H:%M:%S');
-		echo "$dt $SUB: JHU-FA to diff registration started"
-		fslmaths $FSLDIR/data/atlases/JHU/JHU-ICBM-FA-1mm.nii.gz -bin $RESULTFOLDER/JHU-ICBM-FA-1mm_mask.nii.gz
-		ANTSPATH=/opt/local/ants/ANTs-2.1.0-Linux/bin
-		DIM=3
-		II=$FSLDIR/data/atlases/JHU/JHU-ICBM-FA-1mm.nii.gz
-		JJ=$RESULTFOLDER/dti_FA.nii.gz
-
-		OUTPUTNAME=$RESULTFOLDER/ants  # define the output prefix
-		ITS=" -i 100x100x30 " # 3 optimization levels
-
-		# different transformation models you can choose
-		TSYNWITHTIME=" -t SyN[0.25,5,0.01] -r Gauss[3,0] " # spatiotemporal (full) diffeomorphism
-		TGREEDYSYN=" -t SyN[0.15] -r Gauss[3,0] "         # fast symmetric normalization
-		TELAST=" -t Elast[1] -r Gauss[0.5,3] "           # elastic
-		TEXP=" -t Exp[0.5,10] -r Gauss[0.5,3] "          # exponential
-
-		# different metric choices for the user
-		INTMSQ=" -m MSQ[${II},${JJ},1,0] "
-		INTMI=" -m MI[${II},${JJ},1,32] "
-		INTCC=" -m CC[${II},${JJ},1,4] "
-
-		# these are the forward and backward warps.
-		INVW=" -i ${OUTPUTNAME}Affine.txt ${OUTPUTNAME}InverseWarp.nii.gz "
-		FWDW=" ${OUTPUTNAME}Warp.nii.gz ${OUTPUTNAME}Affine.txt "
-
-		# SETUP HERE THE REGISTRATION
-		# __________________________________________________________________
-		INT=$INTCC  # choose a  metric ( here , cross-correlation )
-		TRAN=$TGREEDYSYN  # choose a transformation
-		#____________________________________________________________________
-		
-		# run the registration
-		${ANTSPATH}/ANTS $DIM -o $OUTPUTNAME $ITS $TRAN $INT -x $RESULTFOLDER/JHU-ICBM-FA-1mm_mask.nii.gz
-
-		# this is how you apply the output transformation
-		#${ANTSPATH}/WarpImageMultiTransform $DIM ${II} ${OUTPUTNAME}IItoJJ.nii.gz -R ${JJ} $INVW
-		#${ANTSPATH}/WarpImageMultiTransform $DIM ${JJ} ${OUTPUTNAME}JJtoII.nii.gz -R ${II} $FWDW
-
-		${ANTSPATH}/WarpImageMultiTransform $DIM ${II} ${OUTPUTNAME}JHU-ICBM-FA-1mm.nii.gz -R ${JJ} $INVW
-		${ANTSPATH}/WarpImageMultiTransform $DIM $FSLDIR/data/atlases/JHU/JHU-ICBM-labels-1mm.nii.gz ${OUTPUTNAME}_jhu_labels.nii.gz -R ${JJ} $INVW --use-NN
-		
-		dt=$(date '+%Y/%m/%d %H:%M:%S');
-		echo "$dt $SUB: JHU-FA to diff registration done"
-        fi
-	if [ $HOSTNAME != "atlas11.cmrr.umn.edu" ] && [ $HOSTNAME != "porto.cmrr.umn.edu" ];then
-		echo "$dt $SUB: terminated prior to bedpostx due to non-working CUDA"
-		exit
-	fi
-	if [ ! -f $RESULTFOLDER.bedpostX/dyads1.nii.gz ]; then
-		dt=$(date '+%Y/%m/%d %H:%M:%S');
-		echo "$dt $SUB: bedpostx_gpu started"
-		export LD_LIBRARY_PATH=/opt/local/cuda-9.1/lib64:$LD_LIBRARY_PATH
-		export PATH=/opt/local/cuda-9.1/lib64:/opt/local/cuda-9.1/bin:$PATH
-		bedpostx_gpu $RESULTFOLDER -n 3 -model 2
-		dt=$(date '+%Y/%m/%d %H:%M:%S');
-		echo "$dt $SUB: bedpostx_gpu done"
-	fi
-	#SESSNAME=$(echo $SUB | awk -F'/' '{print $2}')
-	if [ ! -f $RESULTFOLDER/dsistudio/bedpostX.fib.gz ]; then
-		dt=$(date '+%Y/%m/%d %H:%M:%S');
-		echo "$dt $SUB: export bedpostx results into DSI Studio file format started"
-		run_matlab "addpath('$NIFTITOOLS'),addpath('$BINDIR/matlab'),bcp_bedpostx2trackvis('$RESULTFOLDER'),exit"
-		gzip $RESULTFOLDER/dsistudio/bedpostX.fib
-		chmod 660 $RESULTFOLDER/dsistudio/bedpostX.fib.gz
-		dt=$(date '+%Y/%m/%d %H:%M:%S');
-		echo "$dt $SUB: export bedpostx results into DSI Studio file format done"
-	fi
+    elif [ $STAGE -eq 3 ] || [ $STAGE -eq 0 ];then
+	    if [ $HOSTNAME != "atlas11.cmrr.umn.edu" ] && [ $HOSTNAME != "porto.cmrr.umn.edu" ];then
+		    echo "$dt $SUB: terminated prior to bedpostx due to non-working CUDA"
+		    exit
+	    fi
+	    if [ ! -f $RESULTFOLDER.bedpostX/dyads1.nii.gz ]; then
+		    dt=$(date '+%Y/%m/%d %H:%M:%S');
+		    echo "$dt $SUB: bedpostx_gpu started"
+		    export LD_LIBRARY_PATH=/opt/local/cuda-9.1/lib64:$LD_LIBRARY_PATH
+		    export PATH=/opt/local/cuda-9.1/lib64:/opt/local/cuda-9.1/bin:$PATH
+		    bedpostx_gpu $RESULTFOLDER -n 3 -model 2
+		    dt=$(date '+%Y/%m/%d %H:%M:%S');
+		    echo "$dt $SUB: bedpostx_gpu done"
+	    fi
+	    #SESSNAME=$(echo $SUB | awk -F'/' '{print $2}')
+	    if [ ! -f $RESULTFOLDER/dsistudio/bedpostX.fib.gz ]; then
+		    dt=$(date '+%Y/%m/%d %H:%M:%S');
+		    echo "$dt $SUB: export bedpostx results into DSI Studio file format started"
+		    run_matlab "addpath('$NIFTITOOLS'),addpath('$BINDIR/matlab'),bcp_bedpostx2trackvis('$RESULTFOLDER'),exit"
+		    gzip $RESULTFOLDER/dsistudio/bedpostX.fib
+		    chmod 660 $RESULTFOLDER/dsistudio/bedpostX.fib.gz
+		    dt=$(date '+%Y/%m/%d %H:%M:%S');
+		    echo "$dt $SUB: export bedpostx results into DSI Studio file format done"
+	    fi
+    fi
 }
 
 #-----------------------------------------------------------------------------------------------------------
