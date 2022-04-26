@@ -30,12 +30,16 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                     mkdir $JOBFOLDER
                     chmod 770 $JOBFOLDER
                 fi
-                if [ ! -d $JOBFOLDER/log-msi ];then
-                    mkdir $JOBFOLDER/log-msi
-                    chmod 770 $JOBFOLDER/log-msi
+                if [ ! -d $JOBFOLDER/$SUB ];then
+                    mkdir $JOBFOLDER/$SUB
+                    chmod 770 $JOBFOLDER/$SUB
+                fi
+                if [ ! -d $JOBFOLDER/$SUB/log-msi ];then
+                    mkdir $JOBFOLDER/$SUB/log-msi
+                    chmod 770 $JOBFOLDER/$SUB/log-msi
                 fi
                 STAGE=1
-			    PBSFILE=$JOBFOLDER/log-msi/msi_bcp_pipeline_stage$STAGE			    
+			    PBSFILE=$JOBFOLDER/$SUB/log-msi/msi_bcp_pipeline_stage$STAGE			    
 			    echo "#!/bin/bash -l" > $PBSFILE.sh
                 echo "#SBATCH --time=1:00:00" >> $PBSFILE.sh
                 echo "#SBATCH --ntasks=1" >> $PBSFILE.sh
