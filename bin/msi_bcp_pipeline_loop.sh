@@ -35,16 +35,18 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                     chmod 770 $JOBFOLDER/log-msi
                 fi
                 STAGE=1
-			    PBSFILE=$JOBFOLDER/log-msi/msi_bcp_pipeline_stage$STAGE
-			    
+			    PBSFILE=$JOBFOLDER/log-msi/msi_bcp_pipeline_stage$STAGE			    
 			    echo "#!/bin/bash -l" > $PBSFILE.sh
-                echo "#SBATCH --time=8:00:00" >> $PBSFILE.sh
-                echo "#SBATCH --ntasks=8" >> $PBSFILE.sh
-                echo "#SBATCH --mem=10g" >> $PBSFILE.sh
+                echo "#SBATCH --time=1:00:00" >> $PBSFILE.sh
+                echo "#SBATCH --ntasks=1" >> $PBSFILE.sh
+                echo "#SBATCH --mem=8g" >> $PBSFILE.sh
                 echo "#SBATCH --tmp=10g" >> $PBSFILE.sh
+                echo "#SBATCH -p small,mygroup" >> $PBSFILE.sh
                 echo "#SBATCH --mail-type=ALL" >> $PBSFILE.sh
                 echo "#SBATCH --mail-user=$USER@umn.edu" >> $PBSFILE.sh
-				echo "bcp_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER $STAGE" >> $PBSFILE.sh
+				echo "bcp_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER $STAGE" >> $PBSFILE.sh				
+				chmod 775 $PBSFILE.sh				
+				sbatch $PBSFILE.sh
 			fi
 		done
 	done

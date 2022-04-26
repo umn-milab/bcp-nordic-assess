@@ -16,6 +16,9 @@ if [ -f ~/.bcp-nordic-assess/config ];then
 	source ~/.bcp-nordic-assess/config
 fi
 
+echo $ANTSPATH
+exit
+
 DICOMFOLDER=$DATAFOLDER/dicom
 NIIFOLDER=$DATAFOLDER/nii
 RESULTFOLDER=$DATAFOLDER/results
