@@ -45,7 +45,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                 echo "#SBATCH --ntasks=1" >> $PBSFILE.sh
                 echo "#SBATCH --mem=8g" >> $PBSFILE.sh
                 echo "#SBATCH --tmp=10g" >> $PBSFILE.sh
-                echo "#SBATCH -p small,mygroup" >> $PBSFILE.sh
+                echo "#SBATCH -p small,shapiroe" >> $PBSFILE.sh
                 echo "#SBATCH --mail-type=ALL" >> $PBSFILE.sh
                 echo "#SBATCH --mail-user=$USER@umn.edu" >> $PBSFILE.sh
 				echo "bcp_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER $STAGE" >> $PBSFILE.sh				
