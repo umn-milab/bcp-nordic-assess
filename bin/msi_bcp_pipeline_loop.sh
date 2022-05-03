@@ -5,7 +5,7 @@
 # 20180509-ST001-MNBCP933910-v03-1-15mo 20180711-ST001-MNBCP706050-v01-1-20mo 20180723-ST001-MNBCP629130-v03-1-17mo 20180724-ST001-MNBCP477045-v03-1-16mo 20180806-ST001-MNBCP933910-v03-1-18mo 20180718-ST001-MNBCP439083-v03-1-7mo 20180725-ST001-MNBCP372377-v03-1-8mo
 #for SUB in 20180605-ST001-MNBCP277066-v06-1-24mo 20180625-ST001-MNBCP805063-v06-2-24mo 20180809-ST001-MNBCP985303-v01-1-15mo;do
 PROJECTFOLDER=$1
-ITKCPUS=24
+MAXCPUS=24
 RESULTFOLDER=$PROJECTFOLDER/results
 cd $RESULTFOLDER/dmri79
 #for SUB in `ls -d 2*o`;do
@@ -40,7 +40,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                     chmod 770 $JOBFOLDER/$SUB/log-msi
                 fi
                 STAGE=1
-                for STAGE in 1 2;do
+                for STAGE in 1 2 3 4;do
                     if [ $STAGE -eq 1 ];then
                         TIME="23:45:00"
                         NTASKS=1
@@ -49,8 +49,20 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                         QUEUE=agsmall
                     elif [ $STAGE -eq 2 ];then
                         TIME="23:45:00"
-                        NTASKS=$ITKCPUS
+                        NTASKS=$MAXCPUS
                         MEM=24g
+                        TMP=5g
+                        QUEUE=agsmall
+                    elif [ $STAGE -eq 3 ];then
+                        TIME="00:50:00"
+                        NTASKS=1
+                        MEM=8g
+                        TMP=5g
+                        QUEUE=a100-4
+                    elif [ $STAGE -eq 4 ];then
+                        TIME="00:10:00"
+                        NTASKS=16
+                        MEM=8g
                         TMP=5g
                         QUEUE=agsmall
                     fi
@@ -65,8 +77,12 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                     echo "#SBATCH --mail-user=$USER@umn.edu" >> $PBSFILE.sh
                     if [ $STAGE -gt 1 ];then
                         echo "#SBATCH --dependency=afterok:$JOBID" >> $PBSFILE.sh
-                    fi	
-				    echo "bcp_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER $STAGE $ITKCPUS > $PBSFILE.stdout" >> $PBSFILE.sh		
+                    fi
+                    if [ $STAGE -eq 3 ];then
+                        echo "#SBATCH --gres=gpu:a100:1" >> $PBSFILE.sh
+                        echo "module load cuda cuda-sdk" >> $PBSFILE.sh
+                    fi
+				    echo "bcp_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER $STAGE $MAXCPUS > $PBSFILE.stdout" >> $PBSFILE.sh		
 				    chmod 775 $PBSFILE.sh				
 			        JOBID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //')
 				    echo $JOBID

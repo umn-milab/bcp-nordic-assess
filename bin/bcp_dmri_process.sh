@@ -6,9 +6,10 @@ SUB=$4
 PROTOCOL=$5
 MODFILEFOLDER=$6
 STAGE=$7
-ITKCPUS=$8
+MAXCPUS=$8
 
-export ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=$ITKCPUS
+export ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=$MAXCPUS
+export OMP_NUM_THREADS=$MAXCPUS
 
 MODFILEFOLDER=$MODFILEFOLDER/$PROTOCOL/$SUB
 
@@ -293,19 +294,22 @@ main()
 		    echo "$dt $SUB: JHU-FA to diff registration done"
         fi
     elif [ $STAGE -eq 3 ] || [ $STAGE -eq 0 ];then
-	    if [ $HOSTNAME != "atlas11.cmrr.umn.edu" ] && [ $HOSTNAME != "porto.cmrr.umn.edu" ];then
+	    if [ $STAGE -eq 0 ] && [ $HOSTNAME != "atlas11.cmrr.umn.edu" ] && [ $HOSTNAME != "porto.cmrr.umn.edu" ];then
 		    echo "$dt $SUB: terminated prior to bedpostx due to non-working CUDA"
 		    exit
 	    fi
 	    if [ ! -f $RESULTFOLDER.bedpostX/dyads1.nii.gz ]; then
 		    dt=$(date '+%Y/%m/%d %H:%M:%S');
 		    echo "$dt $SUB: bedpostx_gpu started"
-		    export LD_LIBRARY_PATH=/opt/local/cuda-9.1/lib64:$LD_LIBRARY_PATH
-		    export PATH=/opt/local/cuda-9.1/lib64:/opt/local/cuda-9.1/bin:$PATH
+		    if [ $STAGE -eq 0 ];then
+		        export LD_LIBRARY_PATH=/opt/local/cuda-9.1/lib64:$LD_LIBRARY_PATH
+		        export PATH=/opt/local/cuda-9.1/lib64:/opt/local/cuda-9.1/bin:$PATH
+		    fi
 		    bedpostx_gpu $RESULTFOLDER -n 3 -model 2
 		    dt=$(date '+%Y/%m/%d %H:%M:%S');
 		    echo "$dt $SUB: bedpostx_gpu done"
 	    fi
+    elif [ $STAGE -eq 4 ] || [ $STAGE -eq 0 ];then
 	    #SESSNAME=$(echo $SUB | awk -F'/' '{print $2}')
 	    if [ ! -f $RESULTFOLDER/dsistudio/bedpostX.fib.gz ]; then
 		    dt=$(date '+%Y/%m/%d %H:%M:%S');
