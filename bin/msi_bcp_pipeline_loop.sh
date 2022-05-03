@@ -68,7 +68,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                     fi	
 				    echo "bcp_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER $STAGE $ITKCPUS > $PBSFILE.stdout" >> $PBSFILE.sh		
 				    chmod 775 $PBSFILE.sh				
-			        JOBID=$(sbatch -p $QUEUE $PBSFILE.sh)
+			        JOBID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //')
 				    echo $JOBID
 				done	
 			fi
