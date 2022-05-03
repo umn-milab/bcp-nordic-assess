@@ -39,18 +39,38 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                     chmod 770 $JOBFOLDER/$SUB/log-msi
                 fi
                 STAGE=1
-			    PBSFILE=$JOBFOLDER/$SUB/log-msi/msi_bcp_pipeline_stage$STAGE			    
-			    echo "#!/bin/bash -l" > $PBSFILE.sh
-                echo "#SBATCH --time=23:45:00" >> $PBSFILE.sh
-                echo "#SBATCH --ntasks=1" >> $PBSFILE.sh
-                echo "#SBATCH --mem=8g" >> $PBSFILE.sh
-                echo "#SBATCH --tmp=5g" >> $PBSFILE.sh
-                #echo "#SBATCH -p small" >> $PBSFILE.sh
-                echo "#SBATCH --mail-type=ALL" >> $PBSFILE.sh
-                echo "#SBATCH --mail-user=$USER@umn.edu" >> $PBSFILE.sh
-				echo "bcp_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER $STAGE > $PBSFILE.stdout" >> $PBSFILE.sh		
-				chmod 775 $PBSFILE.sh				
-				sbatch -p small $PBSFILE.sh
+                for STAGE in 1 2;do
+                    if [ $STAGE -eq 1 ];then
+                        TIME="23:45:00"
+                        NTASKS=1
+                        MEM=8g
+                        TMP=5g
+                        QUEUE=small
+                    elif [ $STAGE -eq 2 ];then
+                        TIME="23:45:00"
+                        NTASKS=24
+                        MEM=28g
+                        TMP=5g
+                        QUEUE=small
+                    fi
+			        PBSFILE=$JOBFOLDER/$SUB/log-msi/msi_bcp_pipeline_stage$STAGE			    
+			        echo "#!/bin/bash -l" > $PBSFILE.sh
+                    echo "#SBATCH --time=$TIME" >> $PBSFILE.sh
+                    echo "#SBATCH --ntasks=$NTASKS" >> $PBSFILE.sh
+                    echo "#SBATCH --mem=$MEM" >> $PBSFILE.sh
+                    echo "#SBATCH --tmp=$TMP" >> $PBSFILE.sh
+                    #echo "#SBATCH -p small" >> $PBSFILE.sh
+                    echo "#SBATCH --mail-type=ALL" >> $PBSFILE.sh
+                    echo "#SBATCH --mail-user=$USER@umn.edu" >> $PBSFILE.sh
+                    if [ $STAGE -gt 1 ];then
+                        echo "#SBATCH --dependency=afterok:$JOBID" >> $PBSFILE.sh
+                    fi	
+				    echo "bcp_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER $STAGE > $PBSFILE.stdout" >> $PBSFILE.sh		
+				    chmod 775 $PBSFILE.sh				
+			        sbatch -p $QUEUE $PBSFILE.sh > $PBSFILE.jobid
+			        JOBID=$(cat $PBSFILE.jobid)
+				    echo $JOBID
+				done	
 			fi
 		done
 	done
