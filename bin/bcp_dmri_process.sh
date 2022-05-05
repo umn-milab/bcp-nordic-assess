@@ -459,7 +459,7 @@ eddy_function()
 dtifit_function()
 {
 	DATA=$1
-	echo "${yellow}$(date +%x_%T): Starting estimation of DTI model using dtifit on data in $FOLDER folder.${normal}"
+	echo "${yellow}$(date +%x_%T): Starting estimation of DTI model using dtifit on data in $DATA folder.${normal}"
 	cd $DATA
 	#cp eddy_medfilt.nii.gz data.nii.gz
 	if [ -f eddy.nii.gz ];then
@@ -469,7 +469,7 @@ dtifit_function()
 		cp b0_topup_mean_brain_mask.nii.gz nodif_brain_mask.nii.gz
 	fi
 	dtifit -k data.nii.gz -o dti -m nodif_brain_mask.nii.gz -r bvecs -b bvals -w	
-	echo "${yellow}$(date +%x_%T): Estimation of DTI model using dtifit on data in $FOLDER folder is done.${normal}"	
+	echo "${yellow}$(date +%x_%T): Estimation of DTI model using dtifit on data in $DATA folder is done.${normal}"	
 }
 #-----------------------------------------------------------------------------------------------------------
 #-----------------------------------------------------------------------------------------------------------
