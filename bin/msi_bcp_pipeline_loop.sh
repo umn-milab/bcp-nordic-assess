@@ -80,7 +80,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                     fi
                     if [ $STAGE -eq 3 ];then
                         echo "#SBATCH --gres=gpu:a100:1" >> $PBSFILE.sh
-                        echo "module load cuda cuda-sdk" >> $PBSFILE.sh
+                        echo "module load cuda/9.1 cuda-sdk/9.1" >> $PBSFILE.sh
                     fi
 				    echo "bcp_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER $STAGE $MAXCPUS > $PBSFILE.stdout" >> $PBSFILE.sh		
 				    chmod 775 $PBSFILE.sh				
