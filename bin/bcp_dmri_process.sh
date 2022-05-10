@@ -185,7 +185,7 @@ main()
 	    if [ ! -f $RESULTFOLDER/dti_FA.nii.gz ]; then
 		    dtifit_function $RESULTFOLDER		# Call function for dtifit
 	    else
-		    echo "${green}$(date +%x_%T): Estimation of DTI model using dtifit on data in $FOLDER folder is done.${normal}"
+		    echo "${green}$(date +%x_%T): Estimation of DTI model using dtifit on data in $RESULTFOLDER folder is done.${normal}"
 	    fi
 	    if [ ! -f $RESULTFOLDER/dti_RD.nii.gz ]; then
 		    fslmaths $RESULTFOLDER/dti_L2.nii.gz -add $RESULTFOLDER/dti_L3.nii.gz -div 2 $RESULTFOLDER/dti_RD.nii.gz
