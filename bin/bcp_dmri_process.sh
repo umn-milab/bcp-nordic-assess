@@ -7,9 +7,12 @@ PROTOCOL=$5
 MODFILEFOLDER=$6
 STAGE=$7
 MAXCPUS=$8
+DSICPUS=$9
 
-export ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=$MAXCPUS
-export OMP_NUM_THREADS=$MAXCPUS
+if [ $STAGE -eq 2 ];then
+    export ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=$MAXCPUS
+    export OMP_NUM_THREADS=$MAXCPUS
+fi
 
 MODFILEFOLDER=$MODFILEFOLDER/$PROTOCOL/$SUB
 
@@ -320,6 +323,28 @@ main()
 		    dt=$(date '+%Y/%m/%d %H:%M:%S');
 		    echo "$dt $SUB: export bedpostx results into DSI Studio file format done"
 	    fi
+    elif [ $STAGE -eq 5 ] || [ $STAGE -eq 6 ];then
+        DSITRACTLOGFILE=$RESULTFOLDER/dsistudio/log_tractography_stage$STAGE
+        HDDLIST=/home/shapiroe
+        if [ $STAGE -eq 5 ];then
+            TRACTLIST=Fasciculus,Tract
+        elif [ $STAGE -eq 6 ];then
+            TRACTLIST=Cingulum,Capsule,Radiation,Fornix,Lemniscus,Commissure,Callosum,Cerebellum,Peduncle,Vermis
+        elif [ $STAGE -eq 0 ];then
+            HDDLIST=/home/porto-raid1,/home/porto-raid2,/home/porto-raid3,/home/porto-raid4,/home/porto-raid5,/home/range1-raid1,/home/range4-raid1
+        fi
+        if [ -f $RESULTFOLDER/dsistudio/bedpostX.fib.gz ]; then
+            if ( [ ! -f $RESULTFOLDER/dsistudio/Reticular_Tract_R/bedpostX.Reticular_Tract_R.stat.txt ] && [ $STAGE -eq 5 ] ) || ( [ ! -f $RESULTFOLDER/dsistudio/Superior_Cerebellar_Peduncle/bedpostX.Superior_Cerebellar_Peduncle.stat.txt ] && [ $STAGE -eq 6 ] ); then
+                dt=$(date '+%Y/%m/%d %H:%M:%S');
+			    echo "$dt $SUB: tractography in DSI Studio started"
+			    echo "$dt $SUB: tractography in DSI Studio started" > $DSITRACTLOGFILE.txt
+			    cd $RESULTFOLDER/dsistudio
+			    singularity exec -B /etc/machine-id -B /var,/run -B $HDDLIST $DSISTUDIOPATH/dsistudio_latest.sif dsi_studio --action=atk --source=bedpostX.fib.gz --track_id=$TRACTLIST --length_ratio=0.60 --tolerance=16 --track_voxel_ratio=4.0 --tip=16 --interpolation=0 --export_stat=1 --export_trk=1 --overwrite=0 --default_mask=0 --thread_count=$DSICPUS >> $DSITRACTLOGFILE.txt
+			    dt=$(date '+%Y/%m/%d %H:%M:%S');
+			    echo "$dt $SUB: tractography in DSI Studio done"
+			    echo "$dt $SUB: tractography in DSI Studio done" >> $DSITRACTLOGFILE.txt
+            fi
+        fi
     fi
 }
 

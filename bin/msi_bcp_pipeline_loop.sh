@@ -6,6 +6,7 @@
 #for SUB in 20180605-ST001-MNBCP277066-v06-1-24mo 20180625-ST001-MNBCP805063-v06-2-24mo 20180809-ST001-MNBCP985303-v01-1-15mo;do
 PROJECTFOLDER=$1
 MAXCPUS=24
+DSICPUS=128
 RESULTFOLDER=$PROJECTFOLDER/results
 cd $RESULTFOLDER/dmri79
 #for SUB in `ls -d 2*o`;do
@@ -65,6 +66,12 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                         MEM=8g
                         TMP=5g
                         QUEUE=msismall #agsmall
+                    elif [ $STAGE -eq 5 ] || [ $STAGE -eq 6 ];then
+                        TIME="23:55:00"
+                        NTASKS=$DSICPUS
+                        MEM=128g
+                        TMP=5g
+                        QUEUE=msismall #agsmall
                     fi
 			        PBSFILE=$JOBFOLDER/$SUB/log-msi/msi_bcp_pipeline_stage$STAGE			    
 			        echo "#!/bin/bash -l" > $PBSFILE.sh
@@ -82,10 +89,18 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                         echo "#SBATCH --gres=gpu:v100:1" >> $PBSFILE.sh
                         echo "module load cuda/9.1 cuda-sdk/9.1" >> $PBSFILE.sh
                     fi
-				    echo "bcp_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER $STAGE $MAXCPUS > $PBSFILE.stdout" >> $PBSFILE.sh		
-				    chmod 775 $PBSFILE.sh				
-			        JOBID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //')
-				    echo $JOBID
+                    if [ $STAGE -eq 5 ] || [ $STAGE -eq 6 ];then
+                        echo "module load singularity" >> $PBSFILE.sh
+                    fi
+				    echo "bcp_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER $STAGE $MAXCPUS $DSICPUS > $PBSFILE.stdout" >> $PBSFILE.sh		
+				    chmod 775 $PBSFILE.sh
+				    if	[ $STAGE -le 4 ];then			
+			            JOBID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //')
+				        echo $JOBID
+			        else
+			            TRACTID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //')
+				        echo $TRACTID
+			        fi
 				done	
 			fi
 		done
