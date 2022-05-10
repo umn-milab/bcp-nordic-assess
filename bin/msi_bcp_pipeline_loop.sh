@@ -41,7 +41,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                     chmod 770 $JOBFOLDER/$SUB/log-msi
                 fi
                 STAGE=1
-                for STAGE in 1 2 3 4;do
+                for STAGE in 1 2 3 4 5 6;do
                     if [ $STAGE -eq 1 ];then
                         TIME="23:45:00"
                         NTASKS=1
