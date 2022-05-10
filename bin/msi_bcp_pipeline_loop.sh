@@ -46,25 +46,25 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                         NTASKS=1
                         MEM=8g
                         TMP=5g
-                        QUEUE=agsmall
+                        QUEUE=msismall #agsmall
                     elif [ $STAGE -eq 2 ];then
                         TIME="23:45:00"
                         NTASKS=$MAXCPUS
                         MEM=24g
                         TMP=5g
-                        QUEUE=agsmall
+                        QUEUE=msismall #agsmall
                     elif [ $STAGE -eq 3 ];then
                         TIME="00:50:00"
                         NTASKS=1
                         MEM=8g
                         TMP=5g
-                        QUEUE=a100-4
+                        QUEUE=v100 #a100-4
                     elif [ $STAGE -eq 4 ];then
                         TIME="00:10:00"
                         NTASKS=16
                         MEM=8g
                         TMP=5g
-                        QUEUE=agsmall
+                        QUEUE=msismall #agsmall
                     fi
 			        PBSFILE=$JOBFOLDER/$SUB/log-msi/msi_bcp_pipeline_stage$STAGE			    
 			        echo "#!/bin/bash -l" > $PBSFILE.sh
@@ -79,7 +79,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                         echo "#SBATCH --dependency=afterok:$JOBID" >> $PBSFILE.sh
                     fi
                     if [ $STAGE -eq 3 ];then
-                        echo "#SBATCH --gres=gpu:a100:1" >> $PBSFILE.sh
+                        echo "#SBATCH --gres=gpu:v100:1" >> $PBSFILE.sh
                         echo "module load cuda/9.1 cuda-sdk/9.1" >> $PBSFILE.sh
                     fi
 				    echo "bcp_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER $STAGE $MAXCPUS > $PBSFILE.stdout" >> $PBSFILE.sh		
