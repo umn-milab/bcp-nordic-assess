@@ -54,7 +54,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                         TMP=5g
                         QUEUE=msismall #agsmall
                     elif [ $STAGE -eq 3 ];then
-                        TIME="00:50:00"
+                        TIME="00:30:00"
                         NTASKS=1
                         MEM=8g
                         TMP=5g
