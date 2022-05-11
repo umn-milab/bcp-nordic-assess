@@ -1,15 +1,10 @@
 #!/bin/bash
 NIIFOLDER=$1
 RESULTFOLDER=$2
-NORDICFOLDER=$3
+PREPROCFOLDER=$3
 SUB=$4
 PROTOCOL=$5
 MASKFOLDER=$6
-
-NIFTITOOLS=/home/range1-raid1/labounek/toolbox/matlab/NIfTI_tools
-BINDIR=/home/range1-raid1/labounek/bin
-MATLABDIR=/opt/local/matlab2017b
-SPM=/home/range1-raid1/labounek/toolbox/matlab/spm12
 
 zroistart=45
 snrcoef=1.526399746
@@ -108,7 +103,6 @@ ants_reg()
 	if [ ! -f $RESULTFOLDER/JHU-ICBM-FA-1mm_mask.nii.gz ];then
 		fslmaths $FSLDIR/data/atlases/JHU/JHU-ICBM-FA-1mm.nii.gz -bin $RESULTFOLDER/JHU-ICBM-FA-1mm_mask.nii.gz
 	fi
-	ANTSPATH=/opt/local/ants/ANTs-2.1.0-Linux/bin
 	DIM=3
 	II=$FSLDIR/data/atlases/JHU/JHU-ICBM-DWI-1mm.nii.gz
 	JJ=$1
@@ -173,12 +167,15 @@ main()
 	fi
 
 	if [ $PROTOCOL == "dmri79-nordic" ];then
-		if [ -f $NORDICFOLDER/NORDIC_2*DWIdir79AP*_flip.nii.gz ];then
-			DMRI_AP=$NORDICFOLDER/NORDIC_2*DWIdir79AP*_flip.nii.gz
-			DMRI_PA=$NORDICFOLDER/NORDIC_2*DWIdir79PA*_flip.nii.gz
+	    if [ -f $PREPROCFOLDER/B_NORDIC_2*DWIdir79AP*.nii.gz ];then
+			DMRI_AP=$PREPROCFOLDER/B_NORDIC_2*DWIdir79AP*.nii.gz
+			DMRI_PA=$PREPROCFOLDER/B_NORDIC_2*DWIdir79PA*.nii.gz
+		elif [ -f $PREPROCFOLDER/NORDIC_2*DWIdir79AP*_flip.nii.gz ];then
+			DMRI_AP=$PREPROCFOLDER/NORDIC_2*DWIdir79AP*_flip.nii.gz
+			DMRI_PA=$PREPROCFOLDER/NORDIC_2*DWIdir79PA*_flip.nii.gz
 		else
-			DMRI_AP=$NORDICFOLDER/NORDIC_2*DWIdir79AP*.nii.gz
-			DMRI_PA=$NORDICFOLDER/NORDIC_2*DWIdir79PA*.nii.gz
+			DMRI_AP=$PREPROCFOLDER/NORDIC_2*DWIdir79AP*.nii.gz
+			DMRI_PA=$PREPROCFOLDER/NORDIC_2*DWIdir79PA*.nii.gz
 		fi
 		READOUT=0.09174
 		BVAL_AP=$NIIFOLDER/2*DWIdir79AP*.bval
@@ -186,12 +183,15 @@ main()
 		BVEC_AP=$NIIFOLDER/2*DWIdir79AP*.bvec
 		BVEC_PA=$NIIFOLDER/2*DWIdir79PA*.bvec
 	elif [ $PROTOCOL == "dmri-6shell-nordic" ];then
-		if [ -f $NORDICFOLDER/NORDIC_2*DWIAPbHCPpilotoption16shell*_flip.nii.gz ];then
-			DMRI_AP=$NORDICFOLDER/NORDIC_2*DWIAPbHCPpilotoption16shell*_flip.nii.gz
-			DMRI_PA=$NORDICFOLDER/NORDIC_2*DWIPAbHCPpilotoption16shell*_flip.nii.gz
+	    if [ -f $PREPROCFOLDER/B_NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz ];then
+			DMRI_AP=$PREPROCFOLDER/B_NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz
+			DMRI_PA=$PREPROCFOLDER/B_NORDIC_2*DWIPAbHCPpilotoption16shell*.nii.gz
+		elif [ -f $PREPROCFOLDER/NORDIC_2*DWIAPbHCPpilotoption16shell*_flip.nii.gz ];then
+			DMRI_AP=$PREPROCFOLDER/NORDIC_2*DWIAPbHCPpilotoption16shell*_flip.nii.gz
+			DMRI_PA=$PREPROCFOLDER/NORDIC_2*DWIPAbHCPpilotoption16shell*_flip.nii.gz
 		else
-			DMRI_AP=$NORDICFOLDER/NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz
-			DMRI_PA=$NORDICFOLDER/NORDIC_2*DWIPAbHCPpilotoption16shell*.nii.gz
+			DMRI_AP=$PREPROCFOLDER/NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz
+			DMRI_PA=$PREPROCFOLDER/NORDIC_2*DWIPAbHCPpilotoption16shell*.nii.gz
 		fi
 		READOUT=0.09452
 		BVAL_AP=$NIIFOLDER/2*DWIAPbHCPpilotoption16shell*.bval
@@ -199,8 +199,13 @@ main()
 		BVEC_AP=$NIIFOLDER/2*DWIAPbHCPpilotoption16shell*.bvec
 		BVEC_PA=$NIIFOLDER/2*DWIPAbHCPpilotoption16shell*.bvec
 	elif [ $PROTOCOL == "dmri79-offline" ];then
-		DMRI_AP=$NORDICFOLDER/offline_2*DWIdir79AP*.nii.gz
-		DMRI_PA=$NORDICFOLDER/offline_2*DWIdir79PA*.nii.gz
+	    if [ -f $PREPROCFOLDER/A_offline_2*DWIdir79AP*.nii.gz ];then
+			DMRI_AP=$PREPROCFOLDER/A_offline_2*DWIdir79AP*.nii.gz
+			DMRI_PA=$PREPROCFOLDER/A_offline_2*DWIdir79PA*.nii.gz
+		else
+		    DMRI_AP=$PREPROCFOLDER/offline_2*DWIdir79AP*.nii.gz
+		    DMRI_PA=$PREPROCFOLDER/offline_2*DWIdir79PA*.nii.gz
+	    fi
 		READOUT=0.09174
 		BVAL_AP=$NIIFOLDER/2*DWIdir79AP*.bval
 		BVAL_PA=$NIIFOLDER/2*DWIdir79PA*.bval
@@ -224,8 +229,13 @@ main()
 			fi
 		fi
 	elif [ $PROTOCOL == "dmri-6shell-offline" ];then
-		DMRI_AP=$NORDICFOLDER/offline_2*DWIAPbHCPpilotoption16shell*.nii.gz
-		DMRI_PA=$NORDICFOLDER/offline_2*DWIPAbHCPpilotoption16shell*.nii.gz
+	    if [ -f $PREPROCFOLDER/A_offline_2*DWIAPbHCPpilotoption16shell*.nii.gz ];then
+			DMRI_AP=$PREPROCFOLDER/A_offline_2*DWIAPbHCPpilotoption16shell*.nii.gz
+			DMRI_PA=$PREPROCFOLDER/A_offline_2*DWIPAbHCPpilotoption16shell*.nii.gz
+		else
+		    DMRI_AP=$PREPROCFOLDER/offline_2*DWIAPbHCPpilotoption16shell*.nii.gz
+		    DMRI_PA=$PREPROCFOLDER/offline_2*DWIPAbHCPpilotoption16shell*.nii.gz
+		fi
 		READOUT=0.09452
 		BVAL_AP=$NIIFOLDER/2*DWIAPbHCPpilotoption16shell*.bval
 		BVAL_PA=$NIIFOLDER/2*DWIPAbHCPpilotoption16shell*.bval
@@ -412,7 +422,7 @@ main()
 		for bval in `echo $bserie`;do
 			if [ ! -f $RESULTFOLDER/data_${ph}_${bval}_brain_noise.nii.gz ];then
 				gunzip $RESULTFOLDER/data_${ph}_${bval}_brain.nii.gz
-				run_matlab "addpath('$NIFTITOOLS'),addpath('$BINDIR/matlab_scripts'),msp_snr_dmri('$RESULTFOLDER/data_${ph}_${bval}_brain.nii','$RESULTFOLDER/data_${ph}_${bval}_brain_noise.nii',$kc,$n),exit"
+				run_matlab "addpath('$NIFTITOOLS'),addpath('$BINDIR/matlab'),bcp_snr_dmri('$RESULTFOLDER/data_${ph}_${bval}_brain.nii','$RESULTFOLDER/data_${ph}_${bval}_brain_noise.nii',$kc,$n),exit"
 				gzip $RESULTFOLDER/data_${ph}_${bval}_brain.nii $RESULTFOLDER/data_${ph}_${bval}_brain_noise.nii
 				fslmaths $RESULTFOLDER/data_${ph}_${bval}_brain_noise.nii.gz -mas $RESULTFOLDER/data_${ph}_b0_mean_brain_mask.nii.gz $RESULTFOLDER/data_${ph}_${bval}_brain_noise.nii.gz
 			fi	
@@ -458,7 +468,7 @@ main()
 
 		if [ ! -f $RESULTFOLDER/data_${ph}_b0_brain_noise.nii.gz ];then
 			gunzip $RESULTFOLDER/data_${ph}_b0_brain.nii.gz
-			run_matlab "addpath('$NIFTITOOLS'),addpath('$BINDIR/matlab_scripts'),msp_snr_dmri('$RESULTFOLDER/data_${ph}_b0_brain.nii','$RESULTFOLDER/data_${ph}_b0_brain_noise.nii',$kc,$n),exit"
+			run_matlab "addpath('$NIFTITOOLS'),addpath('$BINDIR/matlab'),bcp_snr_dmri('$RESULTFOLDER/data_${ph}_b0_brain.nii','$RESULTFOLDER/data_${ph}_b0_brain_noise.nii',$kc,$n),exit"
 			gzip $RESULTFOLDER/data_${ph}_b0_brain.nii $RESULTFOLDER/data_${ph}_b0_brain_noise.nii
 			fslmaths $RESULTFOLDER/data_${ph}_b0_brain_noise.nii.gz -mas $RESULTFOLDER/data_${ph}_b0_mean_brain_mask.nii.gz $RESULTFOLDER/data_${ph}_b0_brain_noise.nii.gz
 		fi

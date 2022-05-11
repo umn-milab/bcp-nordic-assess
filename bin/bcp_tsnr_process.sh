@@ -5,11 +5,6 @@ NORDICFOLDER=$3
 SUB=$4
 PROTOCOL=$5
 
-NIFTITOOLS=/home/range1-raid1/labounek/toolbox/matlab/NIfTI_tools
-BINDIR=/home/range1-raid1/labounek/bin
-MATLABDIR=/opt/local/matlab2017b
-SPM=/home/range1-raid1/labounek/toolbox/matlab/spm12
-
 red=`tput setaf 1`
 green=`tput setaf 2`
 yellow=`tput setaf 3`
