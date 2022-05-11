@@ -148,7 +148,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                     NTASKS=1
                     MEM=6g
                     TMP=5g
-                    QUEUE=agsmall
+                    QUEUE=msismall
 		            PBSFILE=$tSNRJOBFOLDER/$SUB/log-msi/msi_bcp_pipeline_tsnr
 		            batch_init $PBSFILE $TIME $NTASKS $MEM $TMP $USER
 		            if [ $tSNROK -gt 0 ];then

@@ -15,6 +15,7 @@ if [ -f ~/.bcp-nordic-assess/config ];then
 fi
 
 source $ANACONDA3/bin/activate
+ls $ANACONDA3/bin/activate
 
 DICOMFOLDER=$DATAFOLDER/dicom
 NIIFOLDER=$DATAFOLDER/nii
