@@ -16,8 +16,6 @@ fi
 
 source $ANACONDA3/bin/activate
 
-which python
-
 DICOMFOLDER=$DATAFOLDER/dicom
 NIIFOLDER=$DATAFOLDER/nii
 RESULTFOLDER=$DATAFOLDER/results
