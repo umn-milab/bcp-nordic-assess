@@ -16,6 +16,13 @@ fi
 
 source $ANACONDA3/bin/activate
 
+ls ~/.bcp-nordic-assess/config
+echo $BINDIR
+echo $ANACONDA3
+ls $ANACONDA3/bin/activate
+which dwiextract
+exit
+
 DICOMFOLDER=$DATAFOLDER/dicom
 NIIFOLDER=$DATAFOLDER/nii
 RESULTFOLDER=$DATAFOLDER/results
