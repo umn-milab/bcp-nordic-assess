@@ -158,7 +158,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
 	                echo "bcp_tsnr_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER > $PBSFILE.stdout" >> $PBSFILE.sh
 	                chmod 775 $PBSFILE.sh
 			        dt=$(date '+%Y/%m/%d %H:%M:%S');
-			        tSNRID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //') > /dev/null
+			        tSNRID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //')
 		            echo "${yellow}$dt $SUB: Job ID $tSNRID has been submitted for dataset $tSNRJOBFOLDER/$SUB${normal}"
 		        else
 		            dt=$(date '+%Y/%m/%d %H:%M:%S');
@@ -176,7 +176,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
 	                echo "bcp_snr_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER > $PBSFILE.stdout" >> $PBSFILE.sh
 	                chmod 775 $PBSFILE.sh
 			        dt=$(date '+%Y/%m/%d %H:%M:%S');
-			        SNRID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //') > /dev/null
+			        SNRID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //')
 		            echo "${yellow}$dt $SUB: Job ID $SNRID has been submitted for dataset $SNRJOBFOLDER/$SUB${normal}"
 			        
 		        else
