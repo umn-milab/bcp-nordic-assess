@@ -9,6 +9,15 @@ MAXCPUS=24
 DSICPUS=128
 RESULTFOLDER=$PROJECTFOLDER/results
 cd $RESULTFOLDER/dmri79
+
+red=`tput setaf 1`
+green=`tput setaf 2`
+yellow=`tput setaf 3`
+cyan=`tput setaf 6`
+magneta=`tput setaf 5`
+bold=$(tput bold)
+normal=$(tput sgr0)
+
 #for SUB in `ls -d 2*o`;do
 for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do 
 	for NRD in 1 2;do
@@ -95,14 +104,18 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                         fi
 				        echo "bcp_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER $STAGE $MAXCPUS $DSICPUS > $PBSFILE.stdout" >> $PBSFILE.sh		
 				        chmod 775 $PBSFILE.sh
+				        dt=$(date '+%Y/%m/%d %H:%M:%S');
 				        if	[ $STAGE -le 4 ];then			
 			                JOBID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //')
-				            echo $JOBID
+				            echo "${yellow}$dt $SUB: Job ID $JOBID has been submitted for dataset $JOBFOLDER/$SUB${normal}"
 			            else
 			                TRACTID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //')
-				            echo $TRACTID
+			                echo "${yellow}$dt $SUB: Job ID $TRACTID has been submitted for dataset $JOBFOLDER/$SUB${normal}" 
 			            fi
 				    done
+			    else
+			        dt=$(date '+%Y/%m/%d %H:%M:%S');
+			        echo "${green}$dt $SUB: dMRI analysis appears to be completed for dataset $JOBFOLDER/$SUB${normal}"
 		        fi
 			fi
 		done
