@@ -106,10 +106,10 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
 				        chmod 775 $PBSFILE.sh
 				        dt=$(date '+%Y/%m/%d %H:%M:%S');
 				        if	[ $STAGE -le 4 ];then			
-			                JOBID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //')
+			                JOBID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //') > /dev/null
 				            echo "${yellow}$dt $SUB: Job ID $JOBID has been submitted for dataset $JOBFOLDER/$SUB${normal}"
 			            else
-			                TRACTID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //')
+			                TRACTID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //') > /dev/null
 			                echo "${yellow}$dt $SUB: Job ID $TRACTID has been submitted for dataset $JOBFOLDER/$SUB${normal}" 
 			            fi
 				    done
