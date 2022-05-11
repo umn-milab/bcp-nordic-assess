@@ -44,6 +44,10 @@ main()
 		bserie="0 1500 3000"
 	fi
 
+    echo $bserie
+    which dwiextract
+    exit
+    
 	DATA=$DMRIFOLDER/data
 	BVAL=$DMRIFOLDER/bvals
 	BVEC=$DMRIFOLDER/bvecs

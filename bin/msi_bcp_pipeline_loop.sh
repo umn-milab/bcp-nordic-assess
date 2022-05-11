@@ -164,6 +164,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
 		            dt=$(date '+%Y/%m/%d %H:%M:%S');
 			        echo "${green}$dt $SUB: tSNR/FWHM analysis appears to be completed for dataset $tSNRJOBFOLDER/$SUB${normal}"
 		        fi
+		        exit
 		        if [ ! -f $SNRJOBFOLDER/$SUB/ap_snrdwibrain.tsv ];then
 		            TIME="12:45:00"
                     NTASKS=24
