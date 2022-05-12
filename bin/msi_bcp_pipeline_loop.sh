@@ -18,6 +18,21 @@ magneta=`tput setaf 5`
 bold=$(tput bold)
 normal=$(tput sgr0)
 
+# Define BINDIR
+export BINDIR=$(echo $0 | sed 's:/[^/]*$::' | sed 's:/[^/]*$::')
+
+# Looking for source config file which setup paths to libraries as MATLAB, SPM, FSL or SCT
+# There are two possible locations ~/.dcm-pro/config and $BINDIR/etc/config
+# ~/.dcm-pro/config overwrites $BINDIR/etc/config setting if same variable is setup over both files
+source "$BINDIR"/etc/config
+if [ -f ~/.bcp-nordic-assess/config ];then
+	source ~/.bcp-nordic-assess/config
+fi
+
+source $ANACONDA3/bin/activate
+which python
+exit
+
 
 batch_init()
 {
@@ -81,7 +96,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                 create_folders $SNRJOBFOLDER $SUB
                 if [ ! -f $JOBFOLDER/$SUB/dsistudio/Superior_Cerebellar_Peduncle/bedpostX.Superior_Cerebellar_Peduncle.stat.txt ];then
                     STAGE=1
-                    for STAGE in `seq 1 3`;do
+                    for STAGE in `seq 1 6`;do
                         if [ $STAGE -eq 1 ];then
                             TIME="18:45:00"
                             NTASKS=1
@@ -143,7 +158,6 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
 			        dt=$(date '+%Y/%m/%d %H:%M:%S');
 			        echo "${green}$dt $SUB: dMRI analysis appears to be completed for dataset $JOBFOLDER/$SUB${normal}"
 		        fi
-		        exit
 		        if [ ! -f $tSNRJOBFOLDER/$SUB/tsnrdwibrain.tsv ];then
 		            TIME="00:45:00"
                     NTASKS=1
@@ -165,7 +179,6 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
 		            dt=$(date '+%Y/%m/%d %H:%M:%S');
 			        echo "${green}$dt $SUB: tSNR/FWHM analysis appears to be completed for dataset $tSNRJOBFOLDER/$SUB${normal}"
 		        fi
-		        exit
 		        if [ ! -f $SNRJOBFOLDER/$SUB/ap_snrdwibrain.tsv ];then
 		            TIME="12:45:00"
                     NTASKS=24
