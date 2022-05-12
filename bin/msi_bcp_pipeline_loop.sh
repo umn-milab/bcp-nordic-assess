@@ -50,7 +50,7 @@ create_folders()
 }
 
 #for SUB in `ls -d 2*o`;do
-for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo 20180724-ST001-MNBCP477045-v03-1-16mo;do 
+for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo 20180724-ST001-MNBCP477045-v03-1-16mo 20180401-ST001-MNBCP981664-v03-1-8mo;do 
 	for NRD in 1 2;do
 		for PRT in 6shell dmri79;do #  dmri79
 			if [[ $SUB == "20180531-ST001-MNBCP470431-v06-1-24mo" && $PRT == "6shell" ]] || [[ $SUB == "20180423-ST001-MNBCP726893-v04-1-11mo" && $NRD -eq 2 && $PRT == "dmri79" ]] || [[ $SUB == "20180510-ST001-MNBCP439999-v02-1-14mo" && $NRD -eq 1 && $PRT == "dmri79" ]] || [[ $SUB == "20181027-ST001-MNBCP682023-v02-1-4mo" && $NRD -eq 1 && $PRT == "dmri79" ]]; then
@@ -88,7 +88,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo 20180724-ST001-MNBCP477045-v03-1
                             TMP=2g
                             QUEUE=msismall
                         elif [ $STAGE -eq 2 ];then
-                            TIME="28:45:00"
+                            TIME="29:45:00"
                             NTASKS=$MAXCPUS
                             MEM=24g
                             TMP=5g
@@ -106,7 +106,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo 20180724-ST001-MNBCP477045-v03-1
                             TMP=5g
                             QUEUE=msismall
                         elif [ $STAGE -eq 5 ] || [ $STAGE -eq 6 ];then
-                            TIME="05:55:00"
+                            TIME="09:55:00"
                             NTASKS=$DSICPUS
                             MEM=4g
                             TMP=5g
