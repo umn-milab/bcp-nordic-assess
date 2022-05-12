@@ -1,0 +1,13 @@
+#!/bin/bash
+DATAFOLDER=/home/shapiroe/shared/baby-infant
+MIRRORFOLDER=labounek@porto.cmrr.umn.edu:/home/porto-raid3/nestrasil-data/baby-infant
+
+rsyncommand="rsync -e ssh -avzur --no-o --no-g --relative"
+
+if [ ! -d $MIRRORFOLDER ];then
+	mkdir -p $MIRRORFOLDER
+	chmod 770 $MIRRORFOLDER
+fi
+
+cd $DATAFOLDER
+`echo $rsyncommand results/dmri79 results/dmri79-nordic results/dmri79-offline results/dmri-6shell results/dmri-6shell-nordic results/dmri-6shell-offline results/snr-dmri79 results/snr-dmri79-nordic results/snr-dmri79-offline results/snr-dmri-6shell results/snr-dmri-6shell-nordic results/snr-dmri-6shell-offline results/tsnr-dmri79 results/tsnr-dmri79-nordic results/tsnr-dmri79-offline results/tsnr-dmri-6shell results/tsnr-dmri-6shell-nordic results/tsnr-dmri-6shell-offline $MIRRORFOLDER`

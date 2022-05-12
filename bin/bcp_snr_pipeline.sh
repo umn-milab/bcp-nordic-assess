@@ -2,6 +2,7 @@
 DATAFOLDER=$4
 DONORDIC=$1
 PRTCL=$2
+MAXCPUS=$5
 
 # Define BINDIR
 export BINDIR=$(echo $0 | sed 's:/[^/]*$::' | sed 's:/[^/]*$::')
@@ -52,24 +53,24 @@ fi
 for SUB in $3;do
 	if [ $DONORDIC -eq 1 ];then
 		if [ -f $NORDICRESULT/$SUB/NORDIC_2*DWIdir79AP*.nii.gz ] && [ $PRTCL == "dmri79" ];then
-			nice -n19 bcp_snr_process.sh $NIIFOLDER/$SUB $DMRI79RESULT/$SUB $NORDICRESULT/$SUB $SUB dmri79-nordic $MASKFOLDER/snr-dmri79-nordic/$SUB
+			nice -n19 bcp_snr_process.sh $NIIFOLDER/$SUB $DMRI79RESULT/$SUB $NORDICRESULT/$SUB $SUB dmri79-nordic $MASKFOLDER/snr-dmri79-nordic/$SUB $MAXCPUS
 		fi
 		if [ -f $NORDICRESULT/$SUB/NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz ] && [ $PRTCL == "6shell" ];then
-			nice -n19 bcp_snr_process.sh $NIIFOLDER/$SUB $DMRI6SHELLRESULT/$SUB $NORDICRESULT/$SUB $SUB dmri-6shell-nordic $MASKFOLDER/snr-dmri-6shell-nordic/$SUB
+			nice -n19 bcp_snr_process.sh $NIIFOLDER/$SUB $DMRI6SHELLRESULT/$SUB $NORDICRESULT/$SUB $SUB dmri-6shell-nordic $MASKFOLDER/snr-dmri-6shell-nordic/$SUB $MAXCPUS
 		fi
 	elif [ $DONORDIC -eq 2 ];then
 		if [ -f $NORDICRESULT/$SUB/offline_2*DWIdir79AP*.nii.gz ] && [ $PRTCL == "dmri79" ];then
-			nice -n19 bcp_snr_process.sh $NIIFOLDER/$SUB $DMRI79RESULT/$SUB $NORDICRESULT/$SUB $SUB dmri79-offline $MASKFOLDER/snr-dmri79-offline/$SUB
+			nice -n19 bcp_snr_process.sh $NIIFOLDER/$SUB $DMRI79RESULT/$SUB $NORDICRESULT/$SUB $SUB dmri79-offline $MASKFOLDER/snr-dmri79-offline/$SUB $MAXCPUS
 		fi
 		if [ -f $NORDICRESULT/$SUB/offline_2*DWIAPbHCPpilotoption16shell*.nii.gz ] && [ $PRTCL == "6shell" ];then
-			nice -n19 bcp_snr_process.sh $NIIFOLDER/$SUB $DMRI6SHELLRESULT/$SUB $NORDICRESULT/$SUB $SUB dmri-6shell-offline $MASKFOLDER/snr-dmri-6shell-offline/$SUB
+			nice -n19 bcp_snr_process.sh $NIIFOLDER/$SUB $DMRI6SHELLRESULT/$SUB $NORDICRESULT/$SUB $SUB dmri-6shell-offline $MASKFOLDER/snr-dmri-6shell-offline/$SUB $MAXCPUS
 		fi
 	else
 		if [ -f $NIIFOLDER/$SUB/2*DWIdir79AP*.bval ] && [ $PRTCL == "dmri79" ];then
-			nice -n19 bcp_snr_process.sh $NIIFOLDER/$SUB $DMRI79RESULT/$SUB $NORDICRESULT/$SUB $SUB dmri79 $MASKFOLDER/snr-dmri79/$SUB
+			nice -n19 bcp_snr_process.sh $NIIFOLDER/$SUB $DMRI79RESULT/$SUB $NORDICRESULT/$SUB $SUB dmri79 $MASKFOLDER/snr-dmri79/$SUB $MAXCPUS
 		fi
 		if [ -f $NIIFOLDER/$SUB/2*DWIAPbHCPpilotoption16shell*.bval ] && [ $PRTCL == "6shell" ];then
-			nice -n19 bcp_snr_process.sh $NIIFOLDER/$SUB $DMRI6SHELLRESULT/$SUB $NORDICRESULT/$SUB $SUB dmri-6shell $MASKFOLDER/snr-dmri-6shell/$SUB
+			nice -n19 bcp_snr_process.sh $NIIFOLDER/$SUB $DMRI6SHELLRESULT/$SUB $NORDICRESULT/$SUB $SUB dmri-6shell $MASKFOLDER/snr-dmri-6shell/$SUB $MAXCPUS
 		fi
 	fi
 done
