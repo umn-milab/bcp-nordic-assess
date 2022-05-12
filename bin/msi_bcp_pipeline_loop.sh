@@ -18,7 +18,7 @@ magneta=`tput setaf 5`
 bold=$(tput bold)
 normal=$(tput sgr0)
 
-which python
+which dwiextract
 exit
 
 batch_init()
