@@ -29,9 +29,7 @@ if [ -f ~/.bcp-nordic-assess/config ];then
 	source ~/.bcp-nordic-assess/config
 fi
 
-echo $_CONDA_ROOT
-echo "====================================="
-source `\. "$_CONDA_ROOT/etc/profile.d/conda.sh" || return $?`
+source $ANACONDA3/bin/activate
 
 which python
 exit
