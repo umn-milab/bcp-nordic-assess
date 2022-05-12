@@ -29,7 +29,9 @@ if [ -f ~/.bcp-nordic-assess/config ];then
 	source ~/.bcp-nordic-assess/config
 fi
 
-\. "$_CONDA_ROOT/etc/profile.d/conda.sh" || return $?
+echo $_CONDA_ROOT
+echo "====================================="
+\. "$_CONDA_ROOT/etc/profile.d/conda.sh"
 
 which python
 exit
