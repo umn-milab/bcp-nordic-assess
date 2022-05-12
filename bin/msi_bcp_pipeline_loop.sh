@@ -52,7 +52,7 @@ create_folders()
 
 #for SUB in `ls -d 2*o`;do
 for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do 
-	for NRD in 1;do
+	for NRD in 2;do
 		for PRT in 6shell;do #  dmri79
 			if [[ $SUB == "20180531-ST001-MNBCP470431-v06-1-24mo" && $PRT == "6shell" ]] || [[ $SUB == "20180423-ST001-MNBCP726893-v04-1-11mo" && $NRD -eq 2 && $PRT == "dmri79" ]] || [[ $SUB == "20180510-ST001-MNBCP439999-v02-1-14mo" && $NRD -eq 1 && $PRT == "dmri79" ]] || [[ $SUB == "20181027-ST001-MNBCP682023-v02-1-4mo" && $NRD -eq 1 && $PRT == "dmri79" ]]; then
 				echo "$SUB-$PRT-$NRD: dMRI data of poor quality or non-preprocessed"
