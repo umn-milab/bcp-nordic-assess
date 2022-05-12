@@ -18,9 +18,6 @@ magneta=`tput setaf 5`
 bold=$(tput bold)
 normal=$(tput sgr0)
 
-which dwiextract
-exit
-
 batch_init()
 {
     PBSFILE=$1
