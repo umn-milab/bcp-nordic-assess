@@ -81,7 +81,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                 create_folders $SNRJOBFOLDER $SUB
                 if [ ! -f $JOBFOLDER/$SUB/dsistudio/Superior_Cerebellar_Peduncle/bedpostX.Superior_Cerebellar_Peduncle.stat.txt ];then
                     STAGE=1
-                    for STAGE in `seq 1 6`;do
+                    for STAGE in `seq 1 3`;do
                         if [ $STAGE -eq 1 ];then
                             TIME="18:45:00"
                             NTASKS=1
@@ -99,7 +99,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                             NTASKS=1
                             MEM=8g
                             TMP=5g
-                            QUEUE=k40 #,v100 #a100-4
+                            QUEUE=v100 #,k40 #a100-4
                         elif [ $STAGE -eq 4 ];then
                             TIME="00:10:00"
                             NTASKS=16
@@ -143,6 +143,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
 			        dt=$(date '+%Y/%m/%d %H:%M:%S');
 			        echo "${green}$dt $SUB: dMRI analysis appears to be completed for dataset $JOBFOLDER/$SUB${normal}"
 		        fi
+		        exit
 		        if [ ! -f $tSNRJOBFOLDER/$SUB/tsnrdwibrain.tsv ];then
 		            TIME="00:45:00"
                     NTASKS=1
