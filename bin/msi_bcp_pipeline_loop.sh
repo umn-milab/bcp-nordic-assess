@@ -5,7 +5,7 @@
 # 20180509-ST001-MNBCP933910-v03-1-15mo 20180711-ST001-MNBCP706050-v01-1-20mo 20180723-ST001-MNBCP629130-v03-1-17mo 20180724-ST001-MNBCP477045-v03-1-16mo 20180806-ST001-MNBCP933910-v03-1-18mo 20180718-ST001-MNBCP439083-v03-1-7mo 20180725-ST001-MNBCP372377-v03-1-8mo
 #for SUB in 20180605-ST001-MNBCP277066-v06-1-24mo 20180625-ST001-MNBCP805063-v06-2-24mo 20180809-ST001-MNBCP985303-v01-1-15mo;do
 PROJECTFOLDER=$1
-MAXCPUS=24
+MAXCPUS=16
 DSICPUS=128
 RESULTFOLDER=$PROJECTFOLDER/results
 cd $RESULTFOLDER/dmri79
@@ -89,17 +89,17 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo;do
                             TMP=2g
                             QUEUE=msismall
                         elif [ $STAGE -eq 2 ];then
-                            TIME="23:45:00"
+                            TIME="28:45:00"
                             NTASKS=$MAXCPUS
                             MEM=24g
                             TMP=5g
                             QUEUE=msismall
                         elif [ $STAGE -eq 3 ];then
-                            TIME="00:30:00"
+                            TIME="01:15:00"
                             NTASKS=1
-                            MEM=8g
+                            MEM=5g
                             TMP=5g
-                            QUEUE=v100 #,k40 #a100-4
+                            QUEUE=v100,k40 #,k40 #a100-4
                         elif [ $STAGE -eq 4 ];then
                             TIME="00:10:00"
                             NTASKS=16
