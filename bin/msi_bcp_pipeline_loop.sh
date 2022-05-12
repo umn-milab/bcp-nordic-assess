@@ -31,7 +31,7 @@ fi
 
 echo $_CONDA_ROOT
 echo "====================================="
-`$_CONDA_ROOT/etc/profile.d/conda.sh`
+`\. "$_CONDA_ROOT/etc/profile.d/conda.sh"`
 
 which python
 exit
