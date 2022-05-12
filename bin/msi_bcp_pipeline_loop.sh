@@ -32,7 +32,7 @@ fi
 
 echo $ANACONDA3
 echo "==============================================="
-source $ANACONDA3/bin/activate
+source `echo $ANACONDA3`/bin/activate
 echo "==============================================="
 which python
 exit
