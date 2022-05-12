@@ -18,22 +18,8 @@ magneta=`tput setaf 5`
 bold=$(tput bold)
 normal=$(tput sgr0)
 
-# Define BINDIR
-export BINDIR=$(echo $0 | sed 's:/[^/]*$::' | sed 's:/[^/]*$::')
-
-# Looking for source config file which setup paths to libraries as MATLAB, SPM, FSL or SCT
-# There are two possible locations ~/.dcm-pro/config and $BINDIR/etc/config
-# ~/.dcm-pro/config overwrites $BINDIR/etc/config setting if same variable is setup over both files
-source "$BINDIR"/etc/config
-if [ -f ~/.bcp-nordic-assess/config ];then
-	source ~/.bcp-nordic-assess/config
-fi
-
-source $ANACONDA3/bin/activate
-
 which python
 exit
-
 
 batch_init()
 {

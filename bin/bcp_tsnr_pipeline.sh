@@ -14,10 +14,6 @@ if [ -f ~/.bcp-nordic-assess/config ];then
 	source ~/.bcp-nordic-assess/config
 fi
 
-source $ANACONDA3/bin/activate
-ls $ANACONDA3/bin/activate
-which python
-
 DICOMFOLDER=$DATAFOLDER/dicom
 NIIFOLDER=$DATAFOLDER/nii
 RESULTFOLDER=$DATAFOLDER/results
