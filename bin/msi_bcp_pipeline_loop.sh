@@ -20,6 +20,7 @@ normal=$(tput sgr0)
 
 # Define BINDIR
 export BINDIR=$(echo $0 | sed 's:/[^/]*$::' | sed 's:/[^/]*$::')
+echo $BINDIR
 
 # Looking for source config file which setup paths to libraries as MATLAB, SPM, FSL or SCT
 # There are two possible locations ~/.dcm-pro/config and $BINDIR/etc/config
@@ -29,7 +30,10 @@ if [ -f ~/.bcp-nordic-assess/config ];then
 	source ~/.bcp-nordic-assess/config
 fi
 
+echo $ANACONDA3
+echo "==============================================="
 source $ANACONDA3/bin/activate
+echo "==============================================="
 which python
 exit
 
