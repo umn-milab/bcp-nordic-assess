@@ -55,23 +55,23 @@ fi
 
 if [ $PREPROCMETHOD -eq 1 ];then
 	if [ -f $NORDICRESULT/$SUB/NORDIC_2*DWIdir79AP*.nii.gz ] && [ $PRTCL == "dmri79" ];then
-		nice -n19 bcp_dmri_process.sh $NIIFOLDER/$SUB $DMRI79RESULT/$SUB $NORDICRESULT/$SUB $SUB dmri79-nordic $MODFILEFOLDER $STAGE $MAXCPUS $DSICPUS
+		bcp_dmri_process.sh $NIIFOLDER/$SUB $DMRI79RESULT/$SUB $NORDICRESULT/$SUB $SUB dmri79-nordic $MODFILEFOLDER $STAGE $MAXCPUS $DSICPUS
 	fi
 	if [ -f $NORDICRESULT/$SUB/NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz ] && [ $PRTCL == "6shell" ];then
-		nice -n19 bcp_dmri_process.sh $NIIFOLDER/$SUB $DMRI6SHELLRESULT/$SUB $NORDICRESULT/$SUB $SUB dmri-6shell-nordic $MODFILEFOLDER $STAGE $MAXCPUS $DSICPUS
+		bcp_dmri_process.sh $NIIFOLDER/$SUB $DMRI6SHELLRESULT/$SUB $NORDICRESULT/$SUB $SUB dmri-6shell-nordic $MODFILEFOLDER $STAGE $MAXCPUS $DSICPUS
 	fi
 elif [ $PREPROCMETHOD -eq 2 ];then
 	if [ -f $OFFLINERESULT/$SUB/offline_2*DWIdir79AP*.nii.gz ] && [ $PRTCL == "dmri79" ];then
-		nice -n19 bcp_dmri_process.sh $NIIFOLDER/$SUB $DMRI79RESULT/$SUB $OFFLINERESULT/$SUB $SUB dmri79-offline $MODFILEFOLDER $STAGE $MAXCPUS $DSICPUS
+		bcp_dmri_process.sh $NIIFOLDER/$SUB $DMRI79RESULT/$SUB $OFFLINERESULT/$SUB $SUB dmri79-offline $MODFILEFOLDER $STAGE $MAXCPUS $DSICPUS
 	fi
 	if [ -f $OFFLINERESULT/$SUB/offline_2*DWIAPbHCPpilotoption16shell*.nii.gz ] && [ $PRTCL == "6shell" ];then
-		nice -n19 bcp_dmri_process.sh $NIIFOLDER/$SUB $DMRI6SHELLRESULT/$SUB $OFFLINERESULT/$SUB $SUB dmri-6shell-offline $MODFILEFOLDER $STAGE $MAXCPUS $DSICPUS
+		bcp_dmri_process.sh $NIIFOLDER/$SUB $DMRI6SHELLRESULT/$SUB $OFFLINERESULT/$SUB $SUB dmri-6shell-offline $MODFILEFOLDER $STAGE $MAXCPUS $DSICPUS
 	fi
 else
 	if [ -f $NIIFOLDER/$SUB/2*DWIdir79AP*.bval ] && [ $PRTCL == "dmri79" ];then
-		nice -n19 bcp_dmri_process.sh $NIIFOLDER/$SUB $DMRI79RESULT/$SUB $NORDICRESULT/$SUB $SUB dmri79 $MODFILEFOLDER $STAGE $MAXCPUS $DSICPUS
+		bcp_dmri_process.sh $NIIFOLDER/$SUB $DMRI79RESULT/$SUB $NORDICRESULT/$SUB $SUB dmri79 $MODFILEFOLDER $STAGE $MAXCPUS $DSICPUS
 	fi
 	if [ -f $NIIFOLDER/$SUB/2*DWIAPbHCPpilotoption16shell*.bval ] && [ $PRTCL == "6shell" ];then
-		nice -n19 bcp_dmri_process.sh $NIIFOLDER/$SUB $DMRI6SHELLRESULT/$SUB $NORDICRESULT/$SUB $SUB dmri-6shell $MODFILEFOLDER $STAGE $MAXCPUS $DSICPUS
+		bcp_dmri_process.sh $NIIFOLDER/$SUB $DMRI6SHELLRESULT/$SUB $NORDICRESULT/$SUB $SUB dmri-6shell $MODFILEFOLDER $STAGE $MAXCPUS $DSICPUS
 	fi
 fi

@@ -49,24 +49,24 @@ fi
 for SUB in $3;do
 	if [ $DONORDIC -eq 1 ];then
 		if [ -f $RESULTFOLDER/dmri79-nordic/$SUB/data.nii.gz ] && [ $PRTCL == "dmri79" ];then
-			nice -n19 bcp_tsnr_process.sh $RESULTFOLDER/dmri79-nordic/$SUB $DMRI79RESULT/$SUB $NORDICRESULT/$SUB $SUB dmri79-nordic 
+			bcp_tsnr_process.sh $RESULTFOLDER/dmri79-nordic/$SUB $DMRI79RESULT/$SUB $NORDICRESULT/$SUB $SUB dmri79-nordic 
 		fi
 		if [ -f $RESULTFOLDER/dmri-6shell-nordic/$SUB/data.nii.gz ] && [ $PRTCL == "6shell" ];then
-			nice -n19 bcp_tsnr_process.sh $RESULTFOLDER/dmri-6shell-nordic/$SUB $DMRI6SHELLRESULT/$SUB $NORDICRESULT/$SUB $SUB dmri-6shell-nordic 
+			bcp_tsnr_process.sh $RESULTFOLDER/dmri-6shell-nordic/$SUB $DMRI6SHELLRESULT/$SUB $NORDICRESULT/$SUB $SUB dmri-6shell-nordic 
 		fi
 	elif [ $DONORDIC -eq 2 ];then
 		if [ -f $RESULTFOLDER/dmri79-offline/$SUB/data.nii.gz ] && [ $PRTCL == "dmri79" ];then
-			nice -n19 bcp_tsnr_process.sh $RESULTFOLDER/dmri79-offline/$SUB $DMRI79RESULT/$SUB $NORDICRESULT/$SUB $SUB dmri79-offline 
+			bcp_tsnr_process.sh $RESULTFOLDER/dmri79-offline/$SUB $DMRI79RESULT/$SUB $NORDICRESULT/$SUB $SUB dmri79-offline 
 		fi
 		if [ -f $RESULTFOLDER/dmri-6shell-offline/$SUB/data.nii.gz ] && [ $PRTCL == "6shell" ];then
-			nice -n19 bcp_tsnr_process.sh $RESULTFOLDER/dmri-6shell-offline/$SUB $DMRI6SHELLRESULT/$SUB $NORDICRESULT/$SUB $SUB dmri-6shell-offline
+			bcp_tsnr_process.sh $RESULTFOLDER/dmri-6shell-offline/$SUB $DMRI6SHELLRESULT/$SUB $NORDICRESULT/$SUB $SUB dmri-6shell-offline
 		fi
 	else
 		if [ -f $RESULTFOLDER/dmri79/$SUB/data.nii.gz ] && [ $PRTCL == "dmri79" ];then
-			nice -n19 bcp_tsnr_process.sh $RESULTFOLDER/dmri79/$SUB $DMRI79RESULT/$SUB $NORDICRESULT/$SUB $SUB dmri79 
+			bcp_tsnr_process.sh $RESULTFOLDER/dmri79/$SUB $DMRI79RESULT/$SUB $NORDICRESULT/$SUB $SUB dmri79 
 		fi
 		if [ -f $RESULTFOLDER/dmri-6shell/$SUB/data.nii.gz ] && [ $PRTCL == "6shell" ];then
-			nice -n19 bcp_tsnr_process.sh $RESULTFOLDER/dmri-6shell/$SUB $DMRI6SHELLRESULT/$SUB $NORDICRESULT/$SUB $SUB dmri-6shell 
+			bcp_tsnr_process.sh $RESULTFOLDER/dmri-6shell/$SUB $DMRI6SHELLRESULT/$SUB $NORDICRESULT/$SUB $SUB dmri-6shell 
 		fi
 	fi
 done
