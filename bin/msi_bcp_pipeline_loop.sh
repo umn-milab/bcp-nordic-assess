@@ -78,7 +78,7 @@ for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo 20180724-ST001-MNBCP477045-v03-1
                 create_folders $JOBFOLDER $SUB
                 create_folders $tSNRJOBFOLDER $SUB
                 create_folders $SNRJOBFOLDER $SUB
-                if [ ! -f $JOBFOLDER/$SUB/dsistudio/Superior_Cerebellar_Peduncle/bedpostX.Superior_Cerebellar_Peduncle.stat.txt ] && [ ! -f $JOBFOLDER/$SUB/dsistudio/Reticular_Tract_R/bedpostX.Reticular_Tract_R.stat.txt ];then
+                if [ ! -f $JOBFOLDER/$SUB/dsistudio/Superior_Cerebellar_Peduncle/bedpostX.Superior_Cerebellar_Peduncle.stat.txt ] || [ ! -f $JOBFOLDER/$SUB/dsistudio/Reticular_Tract_R/bedpostX.Reticular_Tract_R.stat.txt ];then
                     STAGE=1
                     for STAGE in `seq 1 6`;do
                         if [ $STAGE -eq 1 ];then
