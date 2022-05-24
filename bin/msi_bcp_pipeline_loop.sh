@@ -8,7 +8,7 @@ PROJECTFOLDER=$1
 MAXCPUS=16
 DSICPUS=128
 RESULTFOLDER=$PROJECTFOLDER/results
-cd $RESULTFOLDER/dmri79
+cd $PROJECTFOLDER/nii
 
 red=`tput setaf 1`
 green=`tput setaf 2`
