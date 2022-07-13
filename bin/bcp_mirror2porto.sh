@@ -1,9 +1,9 @@
 #!/bin/bash
-DATAFOLDER=rlaboune@mesabi.msi.umn.edu:/home/shapiroe/shared/baby-infant
-MIRRORFOLDER=/home/porto-raid3/nestrasil-data/baby-infant
+#DATAFOLDER=rlaboune@mesabi.msi.umn.edu:/home/shapiroe/shared/baby-infant
+#MIRRORFOLDER=/home/porto-raid3/nestrasil-data/baby-infant
 
-#DATAFOLDER=/home/shapiroe/shared/baby-infant
-#MIRRORFOLDER=labounek@porto.cmrr.umn.edu:/home/porto-raid3/nestrasil-data/baby-infant
+DATAFOLDER=/home/shapiroe/shared/baby-infant
+MIRRORFOLDER=labounek@porto.cmrr.umn.edu:/home/porto-raid3/nestrasil-data/baby-infant
 
 rsyncommand="rsync -e ssh -avzur --no-o --no-g --relative"
 
