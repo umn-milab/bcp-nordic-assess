@@ -1,7 +1,8 @@
 #!/bin/bash
 
+DATAFOLDER=$1
 #DATAFOLDER=/home/porto-raid2/nestrasil-data/baby-infant
-DATAFOLDER=/home/shapiroe/shared/baby-infant
+#DATAFOLDER=/home/shapiroe/shared/baby-infant
 
 NIIFOLDER=$DATAFOLDER/nii
 RESULTFOLDER=$DATAFOLDER/results
