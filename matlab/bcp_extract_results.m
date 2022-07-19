@@ -224,6 +224,9 @@ if extract_data == 1
     slf_mean_ad = NaN*ones(size(sub,1),size(protocol_folder,1));
     slf_mean_rd = NaN*ones(size(sub,1),size(protocol_folder,1));
     slf_mean_d = NaN*ones(size(sub,1),size(protocol_folder,1));
+    slf_mean_kappa = NaN*ones(size(sub,1),size(protocol_folder,1));
+    slf_mean_ndi = NaN*ones(size(sub,1),size(protocol_folder,1));
+    slf_mean_odi = NaN*ones(size(sub,1),size(protocol_folder,1));
 
     cst_prctl_fa = NaN*ones(size(sub,1),size(protocol_folder,1));
     cst_prctl_md = NaN*ones(size(sub,1),size(protocol_folder,1));
@@ -231,6 +234,9 @@ if extract_data == 1
     cst_prctl_ad = NaN*ones(size(sub,1),size(protocol_folder,1));
     cst_prctl_rd = NaN*ones(size(sub,1),size(protocol_folder,1));
     cst_prctl_d = NaN*ones(size(sub,1),size(protocol_folder,1));
+    cst_prctl_kappa = NaN*ones(size(sub,1),size(protocol_folder,1));
+    cst_prctl_ndi = NaN*ones(size(sub,1),size(protocol_folder,1));
+    cst_prctl_odi = NaN*ones(size(sub,1),size(protocol_folder,1));
 
     cc_prctl_fa = NaN*ones(size(sub,1),size(protocol_folder,1));
     cc_prctl_md = NaN*ones(size(sub,1),size(protocol_folder,1));
@@ -238,6 +244,9 @@ if extract_data == 1
     cc_prctl_ad = NaN*ones(size(sub,1),size(protocol_folder,1));
     cc_prctl_rd = NaN*ones(size(sub,1),size(protocol_folder,1));
     cc_prctl_d = NaN*ones(size(sub,1),size(protocol_folder,1));
+    cc_prctl_kappa = NaN*ones(size(sub,1),size(protocol_folder,1));
+    cc_prctl_ndi = NaN*ones(size(sub,1),size(protocol_folder,1));
+    cc_prctl_odi = NaN*ones(size(sub,1),size(protocol_folder,1));
     
    brain_fa_kernel = NaN*ones(size(FAx_vec,2),size(sub,1),size(protocol_folder,1));
 
@@ -265,6 +274,9 @@ if extract_data == 1
             dispersion3_file = fullfile([sub_folder '.bedpostX'],'dyads2_dispersion');
             fsum_file = fullfile([sub_folder '.bedpostX'],'mean_fsumsamples');
             d_file = fullfile([sub_folder '.bedpostX'],'mean_dsamples');
+            kappa_file = fullfile(sub_folder,'NODDI','matlab-toolbox','FIT_kappa');
+            ndi_file = fullfile(sub_folder,'NODDI','matlab-toolbox','FIT_ficvf');
+            odi_file = fullfile(sub_folder,'NODDI','matlab-toolbox','FIT_odi');
             eddy_file = fullfile(sub_folder,'eddy.eddy_parameters');
 
             if isfile([f2_file '.nii.gz']) && isfile([JHU_file '.nii.gz']) && isfile([FA_file '.nii.gz']) && isfile([fsum_file '.nii.gz']) ...
@@ -291,6 +303,9 @@ if extract_data == 1
                 f3 = importnifti(f3_file,1);
                 dispersion2 = importnifti(dispersion2_file,1);
                 dispersion3 = importnifti(dispersion3_file,1);
+                kappa = importnifti(kappa_file,1);
+                ndi = importnifti(ndi_file,1);
+                odi = importnifti(odi_file,1);
 
                 slf_roi = jhu==41 | jhu==42;
                 slf_f1 = f1(slf_roi);
@@ -301,6 +316,12 @@ if extract_data == 1
                 slf_dispersion3(sb,pr) = mean(dispersion3(f3>0.05 & slf_roi));
                 slf_fsum = fsum(slf_roi);
                 slf_d = d(slf_roi);
+                slf_kappa = kappa(slf_roi);
+                slf_ndi = ndi(slf_roi);
+                slf_odi = odi(slf_roi);
+                slf_kappa(slf_fsum<0.1 | slf_fsum>0.99) = [];
+                slf_ndi(slf_fsum<0.1 | slf_fsum>0.99) = [];
+                slf_odi(slf_fsum<0.1 | slf_fsum>0.99) = [];
                 slf_d(slf_fsum<0.1 | slf_fsum>0.99) = [];
                 slf_fsum(slf_fsum<0.1 | slf_fsum>0.99) = [];
                 slf_fa = FA(slf_roi);
@@ -323,10 +344,19 @@ if extract_data == 1
                 slf_mean_fa(sb,pr) = mean(slf_fa);
                 slf_mean_fsum(sb,pr) = mean(slf_fsum);
                 slf_mean_d(sb,pr) = mean(slf_d);
+                slf_mean_kappa(sb,pr) = mean(slf_kappa);
+                slf_mean_ndi(sb,pr) = mean(slf_ndi);
+                slf_mean_odi(sb,pr) = mean(slf_odi);
 
                 cst_roi=jhu==7 | jhu==8 | jhu==15 | jhu==16 | jhu==19 | jhu==20; %| jhu==25 | jhu==26
                 cst_fsum = fsum(cst_roi);
                 cst_d = d(cst_roi);
+                cst_kappa = kappa(cst_roi);
+                cst_ndi = ndi(cst_roi);
+                cst_odi = odi(cst_roi);
+                cst_kappa(cst_fsum<0.1 | cst_fsum>0.99) = [];
+                cst_ndi(cst_fsum<0.1 | cst_fsum>0.99) = [];
+                cst_odi(cst_fsum<0.1 | cst_fsum>0.99) = [];
                 cst_d(cst_fsum<0.1 | cst_fsum>0.99) = [];
                 cst_fsum(cst_fsum<0.1 | cst_fsum>0.99) = [];
                 cst_fa = FA(cst_roi);
@@ -344,10 +374,19 @@ if extract_data == 1
                 cst_prctl_fa(sb,pr) = mean(cst_fa);
                 cst_prctl_fsum(sb,pr) = mean(cst_fsum);
                 cst_prctl_d(sb,pr) = mean(cst_d);
+                cst_prctl_kappa(sb,pr) = mean(cst_kappa);
+                cst_prctl_ndi(sb,pr) = mean(cst_ndi);
+                cst_prctl_odi(sb,pr) = mean(cst_odi);
 
                 cc_roi = jhu==3 | jhu==4 | jhu==5;
                 cc_fsum = fsum(cc_roi);
                 cc_d = d(cc_roi);
+                cc_kappa = kappa(cc_roi);
+                cc_ndi = ndi(cc_roi);
+                cc_odi = odi(cc_roi);
+                cc_kappa(cc_fsum<0.1 | cc_fsum>0.99) = [];
+                cc_ndi(cc_fsum<0.1 | cc_fsum>0.99) = [];
+                cc_odi(cc_fsum<0.1 | cc_fsum>0.99) = [];
                 cc_d(cc_fsum<0.1 | cc_fsum>0.99) = [];
                 cc_fsum(cc_fsum<0.1 | cc_fsum>0.99) = [];
                 cc_fa = FA(cc_roi);
@@ -365,6 +404,9 @@ if extract_data == 1
                 cc_prctl_fa(sb,pr) = mean(cc_fa);
                 cc_prctl_fsum(sb,pr) = mean(cc_fsum);
                 cc_prctl_d(sb,pr) = mean(cc_d);
+                cc_prctl_kappa(sb,pr) = mean(cc_kappa);
+                cc_prctl_ndi(sb,pr) = mean(cc_ndi);
+                cc_prctl_odi(sb,pr) = mean(cc_odi);
                 
                 brain_fa = FA(FA>0.01 & FA<0.99);
                 pd = fitdist(brain_fa,'Kernel');
@@ -430,6 +472,15 @@ if extract_data == 1
     data(6,1,:,:) = slf_mean_d';
     data(6,2,:,:) = cst_prctl_d';
     data(6,3,:,:) = cc_prctl_d';
+    data(7,1,:,:) = slf_mean_kappa';
+    data(7,2,:,:) = cst_prctl_kappa';
+    data(7,3,:,:) = cc_prctl_kappa';
+    data(8,1,:,:) = slf_mean_ndi';
+    data(8,2,:,:) = cst_prctl_ndi';
+    data(8,3,:,:) = cc_prctl_ndi';
+    data(9,1,:,:) = slf_mean_odi';
+    data(9,2,:,:) = cst_prctl_odi';
+    data(9,3,:,:) = cc_prctl_odi';
     
     for pr = 1:size(protocol_folder,1)     
         [crossfit{1,1,pr}, crossfitS{1,1,pr},crossfitmu{1,1,pr}] = polyfit(age(~isnan(slf_prctl_f2(:,pr))),slf_prctl_f2(~isnan(slf_prctl_f2(:,pr)),pr),fitorder);
@@ -491,7 +542,7 @@ bmin = min(fwhm.bvals);
 bmax = max(fwhm.bvals);
 %% Results talbe of microstructural measurements
 dmri_id = [2 1 5 4 3 6]; % FA, MD, RD, AD, fsum and d indexes in data variable
-[tbl_dmri, tbl_dmri_p] = build_dmri_table(data,dmri_id,protocol_name,age);
+% [tbl_dmri, tbl_dmri_p] = build_dmri_table(data,dmri_id,protocol_name,age);
 %% Extract subject-specific values (getsubvalue needs to be updated)
 % tbl_slf_sub3 = getsubvalue(3,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
 % tbl_slf_sub5 = getsubvalue(5,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
@@ -540,6 +591,9 @@ ylbl{3,1} = 'fsum';
 ylbl{4,1} = 'Axial diffusivity [*10^{-9}m^2/s]';
 ylbl{5,1} = 'Radial diffusivity [*10^{-9}m^2/s]';
 ylbl{6,1} = 'd [*10^{-9}m^2/s]';
+ylbl{7,1} = 'NODDI kappa';
+ylbl{8,1} = 'Neurite density index';
+ylbl{9,1} = 'Orientation dispersion index';
 
 ttle = {'n/a'};
 ttle = repmat(ttle,size(yfit,1),size(yfit,2));
@@ -549,6 +603,9 @@ ttle{1,3} = 'Corpus callosum';
 ttle{2,1} = 'Superior longitudinal fasciculus';
 ttle{2,2} = 'Corticospinal tract';
 ttle{2,3} = 'Corpus callosum';
+ttle{7,1} = 'Superior longitudinal fasciculus';
+ttle{7,2} = 'Corticospinal tract';
+ttle{7,3} = 'Corpus callosum';
 
 
 h(2).fig=figure(2);
@@ -602,6 +659,13 @@ h(8).fig=figure(8);
 set(h(8).fig,'Position',[50 50 1500 550])
 draw_kernels(FAx_vec,100*brain_fa_kernel,protocol_marker,[0 0.9],tsnr_label,14,2,'FA','Probability [%]')
 print(fullfile(save_folder,'figure8'), '-dpng', '-r300')
+pause(0.2)
+%% Results visualization - figure 3
+h(9).fig=figure(9);
+set(h(9).fig,'Position',[50 50 1800 1400])
+dmri_pos = [7 8 9];
+draw_matrixplot(age,data,age_lin,yfit,dmri_pos,protocol_name,protocol_marker,protocol_order,age_lbl,ylbl,ttle,3,3,[age_min age_max])
+print(fullfile(save_folder,'figure9'), '-dpng', '-r300')
 pause(0.2)
 %%
 disp('Everything done.')
@@ -744,9 +808,9 @@ function draw_matrixplot(xdata,ydata,xdata_lin,ydata_lin,metr_pos,protocol_name,
     for metr = metr_pos
         for trct = 1:size(ydata_lin,2)
             lgnd_pos =  'northeast';
-            if (metr == 1 || metr==3) && trct == 1
+            if ((metr == 1 || metr==3) && trct == 1) || (metr==8 && trct == 3)
                 lgnd = protocol_name;
-                if metr == 3
+                if metr == 3 || metr==8
                     lgnd_pos = 'southeast';
                 end
             else
