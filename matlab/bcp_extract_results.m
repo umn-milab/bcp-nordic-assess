@@ -1,0 +1,1024 @@
+clear all; clc;
+close all;
+data_folder='/home/range1-raid1/labounek/data-on-porto';
+extract_data_filename='extract_data_20220719.mat';
+project_folder=fullfile(data_folder,'baby-infant');
+table_folder=fullfile(project_folder,'tables');
+save_folder = fullfile(project_folder,'pictures','bcp_paper_export');
+extract_data_file = fullfile(project_folder,'results',extract_data_filename);
+extract_data = 0;
+export_images = 1;
+pthr=0.05;
+fntsz=14;
+lnwdth=2;
+clr_grey = [1 1 1]*0.4;
+voxel_edge = 1.5;% mm i.e. voxel size edge
+
+
+addpath('/home/range1-raid1/labounek/toolbox/matlab/spm12');
+addpath('/home/range1-raid1/labounek/toolbox/matlab/path_functions');
+
+tsnr_filename = {
+    'dmri-6shell_tsnrdwibrain.tsv'
+    'dmri-6shell-offline_tsnrdwibrain.tsv' 
+    'dmri-6shell-nordic_tsnrdwibrain.tsv'
+    'dmri79_tsnrdwibrain.tsv'
+    'dmri79-offline_tsnrdwibrain.tsv'
+    'dmri79-nordic_tsnrdwibrain.tsv'
+    };
+tsnr_label = {
+    '6shell-online';
+    '6shell-offline';
+    '6shell-nordic';
+    '2shell-online';
+    '2shell-offline';
+    '2shell-nordic';
+    };
+tsnr_metric = 'tSNR';
+
+fwhm_filename = {
+    'dmri-6shell_fwhm.tsv'
+    'dmri-6shell-offline_fwhm.tsv'
+    'dmri-6shell-nordic_fwhm.tsv' 
+    'dmri79_fwhm.tsv'
+    'dmri79-offline_fwhm.tsv'
+    'dmri79-nordic_fwhm.tsv' 
+    };
+fwhm_label=tsnr_label;
+fwhm_metric = 'FWHM [mm]';
+
+snr_metric = 'Inverse noise variance';
+snr_label=tsnr_label;
+snr_slf_ap_filename = {
+    'dmri-6shell_ap_snrdwi_ants_jhu_slf.tsv'
+    'dmri-6shell-offline_ap_snrdwi_ants_jhu_slf.tsv' 
+    'dmri-6shell-nordic_ap_snrdwi_ants_jhu_slf.tsv'
+    'dmri79_ap_snrdwi_ants_jhu_slf.tsv'
+    'dmri79-offline_ap_snrdwi_ants_jhu_slf.tsv'
+    'dmri79-nordic_ap_snrdwi_ants_jhu_slf.tsv'
+    };
+snr_slf_pa_filename = {
+    'dmri-6shell_pa_snrdwi_ants_jhu_slf.tsv'
+    'dmri-6shell-offline_pa_snrdwi_ants_jhu_slf.tsv' 
+    'dmri-6shell-nordic_pa_snrdwi_ants_jhu_slf.tsv'
+    'dmri79_pa_snrdwi_ants_jhu_slf.tsv'
+    'dmri79-offline_pa_snrdwi_ants_jhu_slf.tsv'
+    'dmri79-nordic_pa_snrdwi_ants_jhu_slf.tsv'
+    };
+snr_cst_ap_filename = {
+    'dmri-6shell_ap_snrdwi_ants_jhu_cst.tsv'
+    'dmri-6shell-offline_ap_snrdwi_ants_jhu_cst.tsv' 
+    'dmri-6shell-nordic_ap_snrdwi_ants_jhu_cst.tsv'
+    'dmri79_ap_snrdwi_ants_jhu_cst.tsv'
+    'dmri79-offline_ap_snrdwi_ants_jhu_cst.tsv'
+    'dmri79-nordic_ap_snrdwi_ants_jhu_cst.tsv'
+    };
+snr_cst_pa_filename = {
+    'dmri-6shell_pa_snrdwi_ants_jhu_cst.tsv'
+    'dmri-6shell-offline_pa_snrdwi_ants_jhu_cst.tsv' 
+    'dmri-6shell-nordic_pa_snrdwi_ants_jhu_cst.tsv'
+    'dmri79_pa_snrdwi_ants_jhu_cst.tsv'
+    'dmri79-offline_pa_snrdwi_ants_jhu_cst.tsv'
+    'dmri79-nordic_pa_snrdwi_ants_jhu_cst.tsv'
+    };
+snr_cc_ap_filename = {
+    'dmri-6shell_ap_snrdwi_ants_jhu_cc.tsv'
+    'dmri-6shell-offline_ap_snrdwi_ants_jhu_cc.tsv' 
+    'dmri-6shell-nordic_ap_snrdwi_ants_jhu_cc.tsv'
+    'dmri79_ap_snrdwi_ants_jhu_cc.tsv'
+    'dmri79-offline_ap_snrdwi_ants_jhu_cc.tsv'
+    'dmri79-nordic_ap_snrdwi_ants_jhu_cc.tsv'
+    };
+snr_cc_pa_filename = {
+    'dmri-6shell_pa_snrdwi_ants_jhu_cc.tsv'
+    'dmri-6shell-offline_pa_snrdwi_ants_jhu_cc.tsv' 
+    'dmri-6shell-nordic_pa_snrdwi_ants_jhu_cc.tsv'
+    'dmri79_pa_snrdwi_ants_jhu_cc.tsv'
+    'dmri79-offline_pa_snrdwi_ants_jhu_cc.tsv'
+    'dmri79-nordic_pa_snrdwi_ants_jhu_cc.tsv'
+    };
+
+if extract_data == 1
+    g = fittype('a-b*exp(-c*x)');
+    fitorder=3;
+    age_min = 3;
+    age_max = 27;
+    age_lin = age_min:0.2:age_max;
+    clr = {'c' 'k' 'g' 'r'};
+    trct_num=3;
+    metr_num=6;
+    whichdti='single-shell-1500';
+
+    sub = {
+        '20180401-ST001-MNBCP981664-v03-1-8mo'
+        '20180408-ST001-MNBCP552990-v04-1-12mo'
+        '20180419-ST001-MNBCP372377-v02-1-5mo'
+        '20180423-ST001-MNBCP726893-v04-1-11mo'
+        '20180502-ST001-MNBCP439083-v02-1-4mo'
+        '20180504-ST001-MNBCP601017-v02-2-26mo'
+        '20180509-ST001-MNBCP933910-v03-1-15mo'
+        '20180510-ST001-MNBCP439999-v02-1-14mo'
+        '20180515-ST001-MNBCP629130-2-2-14mo'
+        '20180531-ST001-MNBCP470431-v06-1-24mo'
+        '20180605-ST001-MNBCP277066-v06-1-24mo'
+        '20180625-ST001-MNBCP805063-v06-2-24mo'
+        '20180711-ST001-MNBCP706050-v01-1-20mo'
+        '20180713-ST001-MNBCP380510-v01-1-19mo'
+        '20180718-ST001-MNBCP439083-v03-1-7mo'
+        '20180723-ST001-MNBCP629130-v03-1-17mo'
+        '20180724-ST001-MNBCP477045-v03-1-16mo'
+        '20180725-ST001-MNBCP372377-v03-1-8mo'
+        '20180806-ST001-MNBCP933910-v03-1-18mo'
+        '20180809-ST001-MNBCP985303-v01-1-15mo'
+        '20180810-ST001-MNBCP261266-v01-1-17mo'
+        '20180811-ST001-MNBCP938316-v03-1-8mo'
+        '20180813-ST001-MNBCP240615-v01-1-16mo'
+        '20180908-ST001-MNBCP830201-v02-1-15mo'
+        '20180913-ST001-MNBCP684448-v05-2-14mo'
+        '20180915-ST001-MNBCP887679-v02-1-4mo'
+        '20180921-ST001-MNBCP116056-v05-1-24mo'
+        '20180927-ST001-MNBCP458050-v01-1-6mo'
+        '20181027-ST001-MNBCP682023-v02-1-4mo'
+        '20181029-ST001-MNBCP439999-v04-2-20mo'
+        '20181113-ST001-MNBCP469900-v06-1-24mo'
+        '20181218-ST001-MNBCP513010-v01-1-16mo'
+        };
+
+    age = [
+        8
+        12
+        5
+        11
+        4
+        26
+        15
+        14
+        14
+        24
+        24
+        24
+        20
+        19
+        7
+        17
+        16
+        8
+        18
+        15
+        17
+        8
+        16
+        15
+        14
+        4
+        24
+        6
+        4
+        20
+        24
+        16
+        ];
+
+    protocol_folder = {
+        'dmri79'
+        'dmri79-offline'
+        'dmri79-nordic'
+        'dmri-6shell'
+        'dmri-6shell-offline'
+        'dmri-6shell-nordic'
+        };
+
+    protocol_name = {
+        '2shell-online'
+        '2shell-offline'
+        '2shell-nordic'
+        '6shell-online'
+        '6shell-offline'
+        '6shell-nordic'
+        };
+
+    protocol_marker = {
+        'cx'
+        'ms'
+        'kd'
+        'go'
+        'yv'
+        'r^'
+        };
+
+    protocol_order = [1 2 4 5 3 6];
+
+    age_stat = [mean(age) std(age)];
+
+    slf_mean_f1 = NaN*ones(size(sub,1),size(protocol_folder,1));
+    slf_mean_f2 = NaN*ones(size(sub,1),size(protocol_folder,1));
+    slf_mean_f3 = NaN*ones(size(sub,1),size(protocol_folder,1));
+    slf_prctl_f2 = NaN*ones(size(sub,1),size(protocol_folder,1));
+    slf_prctl_f3 = NaN*ones(size(sub,1),size(protocol_folder,1));
+    slf_dispersion2 = NaN*ones(size(sub,1),size(protocol_folder,1));
+    slf_dispersion3 = NaN*ones(size(sub,1),size(protocol_folder,1));
+    slf_mean_fa = NaN*ones(size(sub,1),size(protocol_folder,1));
+    slf_mean_md = NaN*ones(size(sub,1),size(protocol_folder,1));
+    slf_mean_fsum = NaN*ones(size(sub,1),size(protocol_folder,1));
+    slf_mean_ad = NaN*ones(size(sub,1),size(protocol_folder,1));
+    slf_mean_rd = NaN*ones(size(sub,1),size(protocol_folder,1));
+    slf_mean_d = NaN*ones(size(sub,1),size(protocol_folder,1));
+
+    cst_prctl_fa = NaN*ones(size(sub,1),size(protocol_folder,1));
+    cst_prctl_md = NaN*ones(size(sub,1),size(protocol_folder,1));
+    cst_prctl_fsum = NaN*ones(size(sub,1),size(protocol_folder,1));
+    cst_prctl_ad = NaN*ones(size(sub,1),size(protocol_folder,1));
+    cst_prctl_rd = NaN*ones(size(sub,1),size(protocol_folder,1));
+    cst_prctl_d = NaN*ones(size(sub,1),size(protocol_folder,1));
+
+    cc_prctl_fa = NaN*ones(size(sub,1),size(protocol_folder,1));
+    cc_prctl_md = NaN*ones(size(sub,1),size(protocol_folder,1));
+    cc_prctl_fsum = NaN*ones(size(sub,1),size(protocol_folder,1));
+    cc_prctl_ad = NaN*ones(size(sub,1),size(protocol_folder,1));
+    cc_prctl_rd = NaN*ones(size(sub,1),size(protocol_folder,1));
+    cc_prctl_d = NaN*ones(size(sub,1),size(protocol_folder,1));
+
+    mv_mean = NaN*ones(size(sub,1),size(protocol_folder,1));
+
+    for sb = 1:size(sub,1)
+        for pr = 1:size(protocol_folder,1)
+            sub_folder= fullfile(project_folder,'results',protocol_folder{pr,1},sub{sb,1});
+            if strcmp(whichdti,'single-shell-1500')
+                FA_file = fullfile(sub_folder,'single-shell-1500','dti_FA');
+                MD_file = fullfile(sub_folder,'single-shell-1500','dti_MD');
+                AD_file = fullfile(sub_folder,'single-shell-1500','dti_AD');
+                RD_file = fullfile(sub_folder,'single-shell-1500','dti_RD');
+            else
+                FA_file = fullfile(sub_folder,'dti_FA');
+                MD_file = fullfile(sub_folder,'dti_MD');
+                AD_file = fullfile(sub_folder,'dti_AD');
+                RD_file = fullfile(sub_folder,'dti_RD');
+            end
+            JHU_file = fullfile(sub_folder,'ants_jhu_labels');
+            f1_file = fullfile([sub_folder '.bedpostX'],'mean_f1samples');
+            f2_file = fullfile([sub_folder '.bedpostX'],'mean_f2samples');
+            f3_file = fullfile([sub_folder '.bedpostX'],'mean_f3samples');
+            dispersion2_file = fullfile([sub_folder '.bedpostX'],'dyads2_dispersion');
+            dispersion3_file = fullfile([sub_folder '.bedpostX'],'dyads2_dispersion');
+            fsum_file = fullfile([sub_folder '.bedpostX'],'mean_fsumsamples');
+            d_file = fullfile([sub_folder '.bedpostX'],'mean_dsamples');
+            eddy_file = fullfile(sub_folder,'eddy.eddy_parameters');
+
+            if isfile([f2_file '.nii.gz']) && isfile([JHU_file '.nii.gz']) && isfile([FA_file '.nii.gz']) && isfile([fsum_file '.nii.gz']) ...
+                    && ~(strcmp(sub{sb,1},'20180531-ST001-MNBCP470431-v06-1-24mo') && contains(protocol_folder{pr,1},'6shell')) ...
+                    && ~(strcmp(sub{sb,1},'20181218-ST001-MNBCP513010-v01-1-16mo') && strcmp(protocol_folder{pr,1},'dmri79-offline')) ...
+                    && ~(strcmp(sub{sb,1},'20181218-ST001-MNBCP513010-v01-1-16mo') && strcmp(protocol_folder{pr,1},'dmri79-nordic'))
+%                     && ~(strcmp(sub{sb,1},'20180419-ST001-MNBCP372377-v02-1-5mo') && strcmp(protocol_folder{pr,1},'dmri-6shell-offline')) ...
+%                     && ~(strcmp(sub{sb,1},'20180605-ST001-MNBCP277066-v06-1-24mo') && strcmp(protocol_folder{pr,1},'dmri-6shell-offline'))
+                    %&& ~(strcmp(sub{sb,1},'20180718-ST001-MNBCP439083-v03-1-7mo') && strcmp(protocol_folder{pr,1},'dmri-6shell-nordic')) ...
+                    %&& ~(strcmp(sub{sb,1},'20181027-ST001-MNBCP682023-v02-1-4mo') && strcmp(protocol_folder{pr,1},'dmri79-nordic'))
+                eddy_param=load(eddy_file);
+                eddy_param = sqrt(eddy_param(:,1).^2 + eddy_param(:,2).^2 + eddy_param(:,3).^2);
+                mv_mean(sb,pr) = mean(eddy_param(:));
+
+                FA = importnifti(FA_file,1);
+                MD = 10^3*importnifti(MD_file,1);
+                AD = 10^3*importnifti(AD_file,1);
+                RD = 10^3*importnifti(RD_file,1);
+                fsum = importnifti(fsum_file,1);
+                d = 10^3*importnifti(d_file,1);
+                jhu = importnifti(JHU_file,1);
+                f1 = importnifti(f1_file,1);
+                f2 = importnifti(f2_file,1);
+                f3 = importnifti(f3_file,1);
+                dispersion2 = importnifti(dispersion2_file,1);
+                dispersion3 = importnifti(dispersion3_file,1);
+
+                slf_roi = jhu==41 | jhu==42;
+                slf_f1 = f1(slf_roi);
+                slf_f2 = f2(f2>0.05 & slf_roi);
+                slf_f3 = f3(f3>0.05 & slf_roi);
+                slf_jhu = jhu(slf_roi);
+                slf_dispersion2(sb,pr) = mean(dispersion2(f2>0.05 & slf_roi));
+                slf_dispersion3(sb,pr) = mean(dispersion3(f3>0.05 & slf_roi));
+                slf_fsum = fsum(slf_roi);
+                slf_d = d(slf_roi);
+                slf_d(slf_fsum<0.1 | slf_fsum>0.99) = [];
+                slf_fsum(slf_fsum<0.1 | slf_fsum>0.99) = [];
+                slf_fa = FA(slf_roi);
+                slf_md = MD(slf_roi);
+                slf_ad = AD(slf_roi);
+                slf_rd = RD(slf_roi);
+                slf_md(slf_fa<0.1 | slf_fa>0.99) = [];
+                slf_ad(slf_fa<0.1 | slf_fa>0.99) = [];
+                slf_rd(slf_fa<0.1 | slf_fa>0.99) = [];
+                slf_fa(slf_fa<0.1 | slf_fa>0.99) = [];
+
+                slf_prctl_f2(sb,pr) = 100*size(slf_f2,1)/size(slf_jhu,1);
+                slf_prctl_f3(sb,pr) = 100*size(slf_f3,1)/size(slf_jhu,1);
+                slf_mean_f1(sb,pr) = mean(slf_f1,1);
+                slf_mean_f2(sb,pr) = mean(slf_f2,1);
+                slf_mean_f3(sb,pr) = mean(slf_f3,1);
+                slf_mean_md(sb,pr) = mean(slf_md);
+                slf_mean_ad(sb,pr) = mean(slf_ad);
+                slf_mean_rd(sb,pr) = mean(slf_rd);
+                slf_mean_fa(sb,pr) = mean(slf_fa);
+                slf_mean_fsum(sb,pr) = mean(slf_fsum);
+                slf_mean_d(sb,pr) = mean(slf_d);
+
+                cst_roi=jhu==7 | jhu==8 | jhu==15 | jhu==16 | jhu==19 | jhu==20; %| jhu==25 | jhu==26
+                cst_fsum = fsum(cst_roi);
+                cst_d = d(cst_roi);
+                cst_d(cst_fsum<0.1 | cst_fsum>0.99) = [];
+                cst_fsum(cst_fsum<0.1 | cst_fsum>0.99) = [];
+                cst_fa = FA(cst_roi);
+                cst_md = MD(cst_roi);
+                cst_ad = AD(cst_roi);
+                cst_rd = RD(cst_roi);
+                cst_md(cst_fa<0.1 | cst_fa>0.99) = [];
+                cst_ad(cst_fa<0.1 | cst_fa>0.99) = [];
+                cst_rd(cst_fa<0.1 | cst_fa>0.99) = [];
+                cst_fa(cst_fa<0.1 | cst_fa>0.99) = [];
+
+                cst_prctl_md(sb,pr) = mean(cst_md);
+                cst_prctl_ad(sb,pr) = mean(cst_ad);
+                cst_prctl_rd(sb,pr) = mean(cst_rd);
+                cst_prctl_fa(sb,pr) = mean(cst_fa);
+                cst_prctl_fsum(sb,pr) = mean(cst_fsum);
+                cst_prctl_d(sb,pr) = mean(cst_d);
+
+                cc_roi = jhu==3 | jhu==4 | jhu==5;
+                cc_fsum = fsum(cc_roi);
+                cc_d = d(cc_roi);
+                cc_d(cc_fsum<0.1 | cc_fsum>0.99) = [];
+                cc_fsum(cc_fsum<0.1 | cc_fsum>0.99) = [];
+                cc_fa = FA(cc_roi);
+                cc_md = MD(cc_roi);
+                cc_ad = AD(cc_roi);
+                cc_rd = RD(cc_roi);
+                cc_md(cc_fa<0.1 | cc_fa>0.99) = [];
+                cc_ad(cc_fa<0.1 | cc_fa>0.99) = [];
+                cc_rd(cc_fa<0.1 | cc_fa>0.99) = [];
+                cc_fa(cc_fa<0.1 | cc_fa>0.99) = [];
+
+                cc_prctl_md(sb,pr) = mean(cc_md);
+                cc_prctl_ad(sb,pr) = mean(cc_ad);
+                cc_prctl_rd(sb,pr) = mean(cc_rd);
+                cc_prctl_fa(sb,pr) = mean(cc_fa);
+                cc_prctl_fsum(sb,pr) = mean(cc_fsum);
+                cc_prctl_d(sb,pr) = mean(cc_d);
+            end
+        end
+        disp([sub{sb} ' processed.'])
+    end
+
+    [rtmp, ptmp] = corrcoef([age slf_prctl_f2],'Rows','Pairwise');
+    r_cross = rtmp(1,2:end);
+    r_cross(2,:) = ptmp(1,2:end);
+    [rtmp, ptmp] = corrcoef([age slf_prctl_f3],'Rows','Pairwise');
+    r_cross(3,:) = rtmp(1,2:end);
+    r_cross(4,:) = ptmp(1,2:end);
+    for pr = 1:size(protocol_folder,1)
+        [rtmp, ptmp] = corrcoef([mv_mean(:,pr) slf_prctl_f2(:,pr)],'Rows','Pairwise');
+        r_cross(5,pr) = rtmp(1,2);
+        r_cross(6,pr) = ptmp(1,2);
+        [rtmp, ptmp] = corrcoef([mv_mean(:,pr) slf_prctl_f3(:,pr)],'Rows','Pairwise');
+        r_cross(7,pr) = rtmp(1,2);
+        r_cross(8,pr) = ptmp(1,2);
+    end
+    [rtmp, ptmp] = corrcoef([age mv_mean],'Rows','Pairwise');
+    r_cross(9,:) = rtmp(1,2:end);
+    r_cross(10,:) = ptmp(1,2:end);
+
+    parfit = cell(0,0);
+    parfitS = cell(0,0);
+    parfitmu = cell(0,0);
+    crossfit = cell(0,0);
+    crossfitS = cell(0,0);
+    crossfitmu = cell(0,0);
+    crossinvexpfit = cell(0,0);
+    r_tract=zeros(metr_num,trct_num,size(protocol_folder,1));
+    p_tract=zeros(metr_num,trct_num,size(protocol_folder,1));
+    nmi_tract=zeros(metr_num,trct_num,size(protocol_folder,1));
+
+    yfit=zeros(metr_num,trct_num,size(protocol_folder,1),size(age_lin,2));
+    yfit_delta = zeros(metr_num,trct_num,size(protocol_folder,1),size(age_lin,2));
+    yfit_err = zeros(metr_num,trct_num,size(protocol_folder,1));
+    ycrossfit=zeros(2,size(protocol_folder,1),size(age_lin,2));
+    ycrossfit_delta = zeros(2,size(protocol_folder,1),size(age_lin,2));
+    ycrossinvexpfit=zeros(2,size(protocol_folder,1),size(age_lin,2));
+    
+    data = zeros(metr_num,trct_num,size(protocol_folder,1),size(sub,1));
+    data(1,1,:,:) = slf_mean_md';
+    data(1,2,:,:) = cst_prctl_md';
+    data(1,3,:,:) = cc_prctl_md';
+    data(2,1,:,:) = slf_mean_fa';
+    data(2,2,:,:) = cst_prctl_fa';
+    data(2,3,:,:) = cc_prctl_fa';
+    data(3,1,:,:) = slf_mean_fsum';
+    data(3,2,:,:) = cst_prctl_fsum';
+    data(3,3,:,:) = cc_prctl_fsum';
+    data(4,1,:,:) = slf_mean_ad';
+    data(4,2,:,:) = cst_prctl_ad';
+    data(4,3,:,:) = cc_prctl_ad';
+    data(5,1,:,:) = slf_mean_rd';
+    data(5,2,:,:) = cst_prctl_rd';
+    data(5,3,:,:) = cc_prctl_rd';
+    data(6,1,:,:) = slf_mean_d';
+    data(6,2,:,:) = cst_prctl_d';
+    data(6,3,:,:) = cc_prctl_d';
+    
+    for pr = 1:size(protocol_folder,1)     
+        [crossfit{1,1,pr}, crossfitS{1,1,pr},crossfitmu{1,1,pr}] = polyfit(age(~isnan(slf_prctl_f2(:,pr))),slf_prctl_f2(~isnan(slf_prctl_f2(:,pr)),pr),fitorder);
+        [crossfit{2,1,pr}, crossfitS{2,1,pr},crossfitmu{2,1,pr}] = polyfit(age(~isnan(slf_prctl_f3(:,pr))),slf_prctl_f3(~isnan(slf_prctl_f3(:,pr)),pr),fitorder);       
+        x = age(~isnan(slf_prctl_f2(:,pr)));
+        y = slf_prctl_f2(~isnan(slf_prctl_f2(:,pr)),pr);
+        crossinvexpfit{1,1,pr} = fit(x,y,g,'StartPoint',[[ones(size(x)), -exp(-x)]\y; 1]);
+        y = slf_prctl_f3(~isnan(slf_prctl_f3(:,pr)),pr);
+        crossinvexpfit{2,1,pr} = fit(x,y,g,'StartPoint',[[ones(size(x)), -exp(-x)]\y; 1]);
+                
+        for metr = 1:size(data,1)  
+            for trct = 1:size(data,2)
+                data_vec = squeeze(data(metr,trct,pr,:));
+                [rtmp, ptmp] = corrcoef([age data_vec],'Rows','Pairwise');
+                r_tract(metr,trct,pr) = rtmp(1,2);
+                p_tract(metr,trct,pr) = ptmp(1,2);
+                
+                nmi_tract(metr,trct,pr) = nmi_eval(age,data_vec);
+                
+                [parfit{metr,trct,pr}, parfitS{metr,trct,pr}, parfitmu{metr,trct,pr}] = polyfit(age(~isnan(data_vec)),data_vec(~isnan(data_vec)),fitorder);
+                 
+                [yfit(metr,trct,pr,:), yfit_delta(metr,trct,pr,:) ]= polyval(parfit{metr,trct,pr},age_lin,parfitS{metr,trct,pr},parfitmu{metr,trct,pr});
+%                 [yfit(metr,trct,pr,:), yfit_delta(metr,trct,pr,:) ]= polyval(parfit{metr,trct,pr},age_lin,parfitS{metr,trct,pr});
+                yfit_err(metr,trct,pr) = mean(yfit_delta(metr,trct,pr,:));
+            end
+            if metr <= 2
+                [ycrossfit(metr,pr,:), ycrossfit_delta(metr,pr,:) ]= polyval(crossfit{metr,1,pr},age_lin,crossfitS{metr,1,pr},parfitmu{metr,1,pr});
+                ycrossinvexpfit(metr,pr,:) = crossinvexpfit{metr,1,pr}(age_lin);
+            end
+        end
+    end
+    save(extract_data_file)
+else
+    load(extract_data_file)
+end
+%% Extract SNR and FWHM
+fwhm = build_measurements(table_folder,fwhm_filename,fwhm_label,fwhm_metric);
+tsnr = build_measurements(table_folder,tsnr_filename,tsnr_label,tsnr_metric);
+
+snr_slf = build_measurements(table_folder,snr_slf_ap_filename,snr_label,snr_metric);
+snr_slf_pa = build_measurements(table_folder,snr_slf_pa_filename,snr_label,snr_metric);
+snr_slf.data =  (snr_slf.data + snr_slf_pa.data) / 2;
+snr_slf.relchange =  (snr_slf.relchange + snr_slf_pa.relchange) / 2;
+snr_slf.metric = [snr_slf.metric ' (SLF)'];
+
+snr_cst = build_measurements(table_folder,snr_cst_ap_filename,snr_label,snr_metric);
+snr_cst_pa = build_measurements(table_folder,snr_cst_pa_filename,snr_label,snr_metric);
+snr_cst.data =  (snr_cst.data + snr_cst_pa.data) / 2;
+snr_cst.relchange =  (snr_cst.relchange + snr_cst_pa.relchange) / 2;
+snr_cst.metric = [snr_cst.metric ' (CST)'];
+
+snr_cc = build_measurements(table_folder,snr_cc_ap_filename,snr_label,snr_metric);
+snr_cc_pa = build_measurements(table_folder,snr_cc_pa_filename,snr_label,snr_metric);
+snr_cc.data =  (snr_cc.data + snr_cc_pa.data) / 2;
+snr_cc.relchange =  (snr_cc.relchange + snr_cc_pa.relchange) / 2;
+snr_cc.metric = [snr_cc.metric ' (CC)'];
+
+bmin = min(fwhm.bvals);
+bmax = max(fwhm.bvals);
+%% Results talbe of microstructural measurements
+dmri_id = [2 1 5 4 3 6]; % FA, MD, RD, AD, fsum and d indexes in data variable
+[tbl_dmri, tbl_dmri_p] = build_dmri_table(data,dmri_id,protocol_name,age);
+%% Extract subject-specific values (getsubvalue needs to be updated)
+% tbl_slf_sub3 = getsubvalue(3,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
+% tbl_slf_sub5 = getsubvalue(5,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
+% tbl_slf_sub20 = getsubvalue(20,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
+% tbl_slf_sub26 = getsubvalue(26,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
+% 
+% tbl_slf_sub6 = getsubvalue(6,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
+% tbl_slf_sub13 = getsubvalue(13,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
+% tbl_slf_sub21 = getsubvalue(21,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
+% tbl_slf_sub31 = getsubvalue(31,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
+
+%% Results visualization - figure 1
+slf_xlbl='Fiber orientation dispersion';
+slf_ylbl='Fiber detection rate [%]';
+slf_ttle2='SLF 2^{nd} fiber';
+slf_ttle3='SLF 3^{rd} fiber';
+age_lbl='Age [months]';
+lgnd_pos = 'northeast';
+
+h(1).fig=figure(1);
+set(h(1).fig,'Position',[50 50 1300 1100])
+subplot(2,2,1)
+draw_graph(slf_dispersion2,slf_prctl_f2,protocol_marker,protocol_order,'scatter',14,2,'ony','offy','n/a',slf_xlbl,slf_ylbl,slf_ttle2,lgnd_pos);
+subplot(2,2,2)
+draw_graph(slf_dispersion3,slf_prctl_f3,protocol_marker,protocol_order,'scatter',14,2,'ony','offy',protocol_name,slf_xlbl,slf_ylbl,slf_ttle3,lgnd_pos);
+subplot(2,2,3)
+% draw_graph(age_lin',squeeze(ycrossfit(1,:,:))',protocol_marker,protocol_order,'plot',14,2,'ony','offn','n/a','n/a','n/a','n/a');
+draw_graph(age_lin',squeeze(ycrossinvexpfit(1,:,:))',protocol_marker,protocol_order,'plot',14,2,'ony','offn','n/a','n/a','n/a','n/a',lgnd_pos);
+draw_graph(age,slf_prctl_f2,protocol_marker,protocol_order,'scatter',14,2,'onn','offy','n/a',age_lbl,slf_ylbl,'n/a',lgnd_pos);
+xlim([age_min age_max])
+ylim([65 100])
+subplot(2,2,4)
+% draw_graph(age_lin',squeeze(ycrossfit(2,:,:))',protocol_marker,protocol_order,'plot',14,2,'ony','offn','n/a','n/a','n/a','n/a',lgnd_pos);
+draw_graph(age_lin',squeeze(ycrossinvexpfit(2,:,:))',protocol_marker,protocol_order,'plot',14,2,'ony','offn','n/a','n/a','n/a','n/a',lgnd_pos);
+draw_graph(age,slf_prctl_f3,protocol_marker,protocol_order,'scatter',14,2,'onn','offy','n/a',age_lbl,slf_ylbl,'n/a',lgnd_pos);
+xlim([age_min age_max])
+pause(0.1)
+%% Results visualization - figure 2
+ylbl = {'n/a'};
+ylbl = repmat(ylbl,size(yfit,1),size(yfit,2));
+ylbl{1,1} = 'Mean diffusivity [*10^{-9}m^2/s]';
+ylbl{2,1} = 'Fractional anisotropy';
+ylbl{3,1} = 'fsum';
+ylbl{4,1} = 'Axial diffusivity [*10^{-9}m^2/s]';
+ylbl{5,1} = 'Radial diffusivity [*10^{-9}m^2/s]';
+ylbl{6,1} = 'd [*10^{-9}m^2/s]';
+
+ttle = {'n/a'};
+ttle = repmat(ttle,size(yfit,1),size(yfit,2));
+ttle{1,1} = 'Superior longitudinal fasciculus';
+ttle{1,2} = 'Corticospinal tract';
+ttle{1,3} = 'Corpus callosum';
+ttle{2,1} = 'Superior longitudinal fasciculus';
+ttle{2,2} = 'Corticospinal tract';
+ttle{2,3} = 'Corpus callosum';
+
+
+h(2).fig=figure(2);
+set(h(2).fig,'Position',[50 50 1800 1400])
+dmri_pos = [2 3 6];
+draw_matrixplot(age,data,age_lin,yfit,dmri_pos,protocol_name,protocol_marker,protocol_order,age_lbl,ylbl,ttle,3,3,[age_min age_max])
+pause(0.1)
+%% Results visualization - figure 3
+h(3).fig=figure(3);
+set(h(3).fig,'Position',[50 50 1800 1400])
+dmri_pos = [1 5 4];
+draw_matrixplot(age,data,age_lin,yfit,dmri_pos,protocol_name,protocol_marker,protocol_order,age_lbl,ylbl,ttle,3,3,[age_min age_max])
+pause(0.1)
+%% Results visualization - figure 4
+h(4).fig=figure(4);
+set(h(4).fig,'Position',[50 50 1300 1100])
+subplot(2,2,1)
+p_slf_cross(:,:,1) = plot_cat_scatter(slf_prctl_f2,protocol_marker,' ',slf_ylbl,slf_ttle2,[63 104],pthr,fntsz,lnwdth,clr_grey);
+subplot(2,2,2)
+p_slf_cross(:,:,2) = plot_cat_scatter(slf_prctl_f3,protocol_marker,' ','n/a',slf_ttle3,[1 95],pthr,fntsz,lnwdth,clr_grey);
+subplot(2,2,3)
+p_slf_cross(:,:,3) = plot_cat_scatter(slf_dispersion2,protocol_marker,protocol_name,slf_xlbl,'n/a',[0 0.095],pthr,fntsz,lnwdth,clr_grey);
+subplot(2,2,4)
+p_slf_cross(:,:,4) = plot_cat_scatter(slf_dispersion3,protocol_marker,protocol_name,'n/a','n/a',[-0.018 0.15],pthr,fntsz,lnwdth,clr_grey);
+pause(0.2)
+%% Results vislualization - figure 5 - FWHM and tSNR
+h(5).fig=figure(5);
+set(h(5).fig,'Position',[50 50 1300 1100])
+draw_boxplot(fwhm,1,[1.40 2.8],voxel_edge,bmin,bmax);pause(0.1);
+draw_boxplot(tsnr,2,[0 31],voxel_edge,bmin,bmax);pause(0.1);
+%% Results vislualization - figure 6 - SNR SLF and CST
+h(6).fig=figure(6);
+set(h(6).fig,'Position',[50 50 1300 1100])
+draw_boxplot(snr_slf,1,[1 9],voxel_edge,bmin,bmax);pause(0.1);
+draw_boxplot(snr_cst,2,[1 6],voxel_edge,bmin,bmax);pause(0.1);
+%% Results vislualization - figure 6 - SNR SLF and CST
+h(7).fig=figure(7);
+set(h(7).fig,'Position',[50 50 1300 1100])
+draw_boxplot(snr_cc,1,[1 7],voxel_edge,bmin,bmax);pause(0.1);
+%%
+disp('Everything done.')
+%%
+function [tbl, p_tbl] = build_dmri_table(data,dmri_id,protocol_name,age)
+    tbl = cell(0,0);
+    p_tbl = ones(size(data,3),size(data,1),size(data,2));
+    for z = 1:size(data,2)
+        tbl{1,3,z} = 'FA';
+        tbl{1,5,z} = 'MD';
+        tbl{1,7,z} = 'RD';
+        tbl{1,9,z} = 'AD';
+        tbl{1,11,z} = 'fsum';
+        tbl{1,13,z} = 'd';
+        tbl{2,1,z} = 'Mean / STD';
+        tbl{8,1,z} = 'CoV [%]';
+        tbl{14,1,z} = 'Corr-Age';
+        tbl{15,1,z} = 'Corr. / p-value';
+        for x = 1:size(data,3)
+            tbl{1+x,2,z} = protocol_name{x,1};
+            tbl{size(protocol_name,1)+1+x,2,z} = protocol_name{x,1};
+            tbl{2*size(protocol_name,1)+1+x,2,z} = protocol_name{x,1};
+            for y = 1:size(data,1)
+                vec = squeeze(data(dmri_id(y),z,x,:));
+                tbl{1+x,3+2*(y-1),z} = nanmean(vec);
+                tbl{1+x,4+2*(y-1),z} = nanstd(vec);
+                
+                tbl{size(protocol_name,1)+1+x,3+2*(y-1),z} = 100 *  tbl{1+x,4+2*(y-1),z} / tbl{1+x,3+2*(y-1),z};
+                
+                [r, p_r] = corrcoef(vec,age,'Rows','pairwise');
+                tbl{2*size(protocol_name,1)+1+x,3+2*(y-1),z} = r(1,2);
+                tbl{2*size(protocol_name,1)+1+x,4+2*(y-1),z} = p_r(1,2);
+                if x<3
+                    nordic_vec = squeeze(data(dmri_id(y),z,3,:));
+                elseif x>3 && x<6
+                    nordic_vec = squeeze(data(dmri_id(y),z,6,:));
+                end
+                if x ~=3 && x~=6
+                    [~, p_tbl(x,y,z)] = ttest(vec,nordic_vec);
+                end
+            end
+        end
+    end
+    tbl{1,1,1}='SLF';
+    tbl{1,1,2}='CST';
+    tbl{1,1,3}='CC';
+    tbl = [tbl(:,:,1); tbl(:,:,2); tbl(:,:,3)];
+    p_tbl = [p_tbl(:,:,1); p_tbl(:,:,2); p_tbl(:,:,3)];
+end
+
+function vol = importnifti(nifti_file,gz)
+    if gz == 1
+        gunzip([nifti_file '.nii.gz']);
+    end
+    nifti_file_hdr = spm_vol([nifti_file '.nii']);
+    vol = spm_read_vols(nifti_file_hdr);
+    if gz == 1
+        delete([nifti_file '.nii']);
+    end
+end
+
+function draw_graph(xdata,ydata,marker,order,grph_type,fntsz,lnwdth,callholdon,callholdoff,drawlegend,xlbl,ylbl,ttle,lgnd_pos)
+    sctdec = 1;
+    H=zeros(1,size(order,2));
+    for ind = order
+        if size(xdata,2)==1
+            xdt = xdata;
+        else
+            xdt = xdata(:,ind);
+        end
+        if strcmp(grph_type,'scatter')
+            H(ind) = scatter(xdt,ydata(:,ind),150,marker{ind,1},'Linewidth',lnwdth+1);
+        elseif strcmp(grph_type,'plot')
+            H(ind) = plot(xdt,ydata(:,ind),marker{ind,1}(1),'LineWidth',lnwdth+1);
+        end
+        if sctdec == 1 && strcmp(callholdon,'ony')
+            hold on
+            sctdec = 0;
+        end            
+    end
+    if strcmp(callholdoff,'offy')
+        hold off
+    end
+    grid on
+    if ~strcmp(ttle,'n/a')
+        title(ttle)
+    end
+    if ~strcmp(ylbl,'n/a')
+        ylabel(ylbl)
+    end
+    if ~strcmp(xlbl,'n/a')
+        xlabel(xlbl)
+    end
+    if ~strcmp(drawlegend,'n/a')
+        legend(H,drawlegend,'Location',lgnd_pos)
+    end
+    set(gca,'FontSize',fntsz,'LineWidth',lnwdth)
+end
+
+function draw_matrixplot(xdata,ydata,xdata_lin,ydata_lin,metr_pos,protocol_name,protocol_marker,protocol_order,xlbl,ylbl,ttle,subplotrows,subplotcols,xlimits)
+    ax_ps = 1;
+    for metr = metr_pos
+        for trct = 1:size(ydata_lin,2)
+            lgnd_pos =  'northeast';
+            if (metr == 1 || metr==3) && trct == 1
+                lgnd = protocol_name;
+                if metr == 3
+                    lgnd_pos = 'southeast';
+                end
+            else
+                lgnd = 'n/a';
+            end
+            if metr == metr_pos(end)
+                x_lbl = xlbl;
+            else
+                x_lbl = 'n/a';
+            end
+            subplot(subplotrows,subplotcols,ax_ps)
+            draw_graph(xdata_lin',squeeze(ydata_lin(metr,trct,:,:))',protocol_marker,protocol_order,'plot',14,2,'ony','offn','n/a','n/a','n/a','n/a',lgnd_pos);
+            draw_graph(xdata,squeeze(ydata(metr,trct,:,:))',protocol_marker,protocol_order,'scatter',14,2,'onn','offy',lgnd,x_lbl,ylbl{metr,trct},ttle{metr,trct},lgnd_pos);
+            xlim(xlimits)
+            ax_ps = ax_ps + 1;
+        end
+    end
+end
+
+function p = plot_cat_scatter(data,marker,data_name,ylbl,ttle,ylimits,pthr,fntsz,lnwdth,clr_grey)
+    if ylimits(1)>=10
+        psn = 1;
+    elseif ylimits(1)>=1 && ylimits(1)<10
+        psn = 2;
+    elseif ylimits(2)<=0.1
+        psn = 0.0022;
+    elseif ylimits(2)>0.1 && ylimits(2)<0.5
+        psn = 0.0045;
+    end
+    xtickval=(1:1:size(data,2))/2;
+    nm=size(data,2)/2;
+    ypos = [ylimits(1)+4.5*psn ylimits(1)+6*psn];
+    for ind = 1:nm-1
+        [~, p(1,ind)] = ttest(data(:,nm),data(:,ind));
+        [~, p(2,ind)] = ttest(data(:,2*nm),data(:,nm+ind));
+    end
+    [~, p(1,ind+1)] = ttest(data(:,ind-1),data(:,ind));
+    [~, p(2,ind+1)] = ttest(data(:,nm+ind-1),data(:,nm+ind));
+    [~, p(1,ind+2)] = ttest(data(:,nm),data(:,2*nm));
+    p(2,ind+2) = NaN;
+    
+    q15_xpos = [0.46:0.5:(size(data,2)-1)*0.5+0.46; 0.53:0.5:(size(data,2)-1)*0.5+0.53]';
+    q234_xpos = [0.29:0.5:(size(data,2)-1)*0.5+0.29; 0.71:0.5:(size(data,2)-1)*0.5+0.71]';
+
+    q_xpos(:,:,1) = q15_xpos;
+    q_xpos(:,:,2) = q234_xpos;
+    q_xpos(:,:,3) = q234_xpos;
+    q_xpos(:,:,4) = q234_xpos;
+    q_xpos(:,:,5) = q15_xpos;
+    data_Cinterval = zeros(size(data,2),5);
+    for ind = 1:size(data,2)
+        data_Cinterval(ind,:) = quantile(data(:,ind),[0.025 0.25 0.50 0.75 0.975]);
+    end
+    
+    for qr = 1:size(data_Cinterval,2)
+        plot(q_xpos(:,:,qr)',[data_Cinterval(:,qr) data_Cinterval(:,qr)]','k','LineWidth',lnwdth+1);
+        if qr == 1
+            hold on
+        end
+    end
+    plot([q_xpos(:,1,2) q_xpos(:,1,4)]',[data_Cinterval(:,2) data_Cinterval(:,4)]','k','LineWidth',lnwdth+1);
+    plot([q_xpos(:,2,2) q_xpos(:,2,4)]',[data_Cinterval(:,2) data_Cinterval(:,4)]','k','LineWidth',lnwdth+1);
+    plot([q_xpos(:,1,1)+0.035 q_xpos(:,1,1)+0.035]',[data_Cinterval(:,1) data_Cinterval(:,2)]','k','LineWidth',lnwdth+1);
+    plot([q_xpos(:,1,1)+0.035 q_xpos(:,1,1)+0.035]',[data_Cinterval(:,4) data_Cinterval(:,5)]','k','LineWidth',lnwdth+1);
+    for ind = 1:size(data,2)
+        scatter(ind*ones(size(data,1),1)/2,data(:,ind),500, [marker{ind,1}(1) '.'], 'jitter','on', 'jitterAmount', 0.135,'MarkerEdgeAlpha',0.7,'MarkerFaceAlpha',0.7);
+    end
+    for pr = 1:2
+        if p(pr,1)<pthr && p(pr,2)<pthr
+            ptext = get_ptext(max(p(pr,[1 2])),'le');
+            text(xtickval(3*(pr-1)+(nm-1)),ylimits(1)+2*psn,ptext,'HorizontalAlignment','Center','FontSize',fntsz,'Color',clr_grey)         
+            for lr =1:nm
+                xpos = xtickval(3*(pr-1)+lr);
+                plot([xpos xpos],ypos,'Color',clr_grey,'LineWidth',lnwdth)
+                if lr==1
+                    plot([xpos xpos+nm/3],[ypos(1) ypos(1)],'Color',clr_grey,'LineWidth',lnwdth)
+                elseif lr==2
+                    plot([xpos xpos],ypos-1.5*psn,'Color',clr_grey,'LineWidth',lnwdth)
+                end
+            end
+        elseif p(pr,1)<pthr || p(pr,2)<pthr 
+                [pval, ppos] = min(p(pr,[1 2]));
+                ptext = get_ptext(pval,'eq');
+                text(xtickval(3*(pr-1)+(nm-1)),ylimits(1)+2*psn,ptext,'HorizontalAlignment','Center','FontSize',fntsz,'Color',clr_grey)
+                for lr = [ppos nm]
+                    xpos = xtickval(3*(pr-1)+lr);
+                    plot([xpos xpos],ypos,'Color',clr_grey,'LineWidth',lnwdth)
+                    if lr ~= nm
+                        plot([xpos xpos+nm/3],[ypos(1) ypos(1)],'Color',clr_grey,'LineWidth',lnwdth)
+                        plot([xtickval(3*(pr-1)+2) xtickval(3*(pr-1)+2)],ypos-1.5*psn,'Color',clr_grey,'LineWidth',lnwdth)
+                    end
+                end
+        end
+        if p(pr,3)<pthr
+            ptext = get_ptext(p(pr,3),'eq');
+            pxpos=3*(pr-1)/2+0.75;
+            text(pxpos,ylimits(2)-5*psn,ptext,'HorizontalAlignment','Center','FontSize',fntsz,'Color',clr_grey)
+            plot([pxpos pxpos],[ylimits(2)-7.5*psn ylimits(2)-6.0*psn],'Color',clr_grey,'LineWidth',lnwdth)
+            plot([xtickval(3*(pr-1)+1) xtickval(3*(pr-1)+2)],[ylimits(2)-7.5*psn ylimits(2)-7.5*psn],'Color',clr_grey,'LineWidth',lnwdth)
+            for lr = 1:2
+                plot([xtickval(3*(pr-1)+lr) xtickval(3*(pr-1)+lr)],[ylimits(2)-9.0*psn ylimits(2)-7.5*psn],'Color',clr_grey,'LineWidth',lnwdth)
+            end
+        end
+    end
+    if p(1,end)<0.05
+        ptext = get_ptext(p(1,end),'eq');
+        text(xtickval(nm+2)-0.25,ylimits(2)-1*psn,ptext,'HorizontalAlignment','Center','FontSize',fntsz,'Color',clr_grey)
+        for pr = 1:2
+            plot([xtickval(pr*nm) xtickval(pr*nm)],[ylimits(2)-4.5*psn ylimits(2)-3.0*psn],'Color',clr_grey,'LineWidth',lnwdth)
+        end
+        plot([xtickval(nm) xtickval(pr*nm)],[ylimits(2)-3.0*psn ylimits(2)-3.0*psn],'Color',clr_grey,'LineWidth',lnwdth)
+        plot([xtickval(nm+2)-0.25 xtickval(nm+2)-0.25],[ylimits(2)-3.0*psn ylimits(2)-2.0*psn],'Color',clr_grey,'LineWidth',lnwdth)
+    end
+    hold off
+    grid on
+    xlim([min(q_xpos(:))-0.09 max(q_xpos(:))+0.09])
+    ylim(ylimits)
+%     if ~strcmp(loc,' ') && isempty(seiz_risk)
+%             legend([H1, H2],{'median value','complicated cases'},'location',loc)
+%     elseif ~strcmp(loc,' ') && ~isempty(seiz_risk)
+%             legend([H1, H2, H3],{'median value','complicated cases',['thr=' num2str(seiz_risk(1,1),'%10.2f') ';SE=' num2str(seiz_risk(1,2),'%10.1f') '%;SP=' num2str(seiz_risk(1,3),'%10.1f') '%']},'location',loc)
+%     elseif strcmp(loc,' ') && ~isempty(seiz_risk)
+%             legend(H3,{['thr=' num2str(seiz_risk(1,1),'%10.2f') ';SE=' num2str(seiz_risk(1,2),'%10.1f') '%;SP=' num2str(seiz_risk(1,3),'%10.1f') '%']},'location','northeast')
+%     end
+    if ~strcmp(ylbl,'n/a')
+        ylabel(ylbl)
+    end
+    if ~strcmp(ttle,'n/a')
+        title(ttle)
+    end
+    set(gca,'XTick',xtickval,...
+             'XTickLabel',data_name,...
+             'TickLength',[0 0],'LineWidth',lnwdth,...
+             'FontSize',fntsz)
+     if ~strcmp(data_name,' ')
+        xtickangle(20)
+     end
+end
+
+function ptext = get_ptext(p,cnd)
+    if p<0.0001
+        ptext='p<0.0001';
+    elseif strcmp(cnd,'eq')
+        ptext=['p=' num2str(p,'%.4f')];
+    else
+        ptext=['p≤' num2str(p,'%.4f')];
+    end
+end
+
+function m=nmi_eval(x,y)
+    nan_pos = isnan(y) | isnan(x);
+    x(nan_pos)=[];
+    y(nan_pos) = [];
+    x=round(11*((x-min(x))/(max(x)-min(x))));
+    y=round(11*((y-min(y))/(max(y)-min(y))));
+    m = nmi(x,y);
+end
+
+function measure = build_measurements(table_folder,filename,label,metric)
+    measure.bvals = [0 500 1000 1500 2000 2500 3000];
+    for ind = 1:size(filename,1)
+        t = tdfread(fullfile(table_folder,filename{ind,1}));
+        measure.SUBID(:,ind) = cellstr(t.SUBID);
+        measure.data(:,1,ind) = t.b0;
+        if strcmp(label{ind,1}(1:6),'6shell')
+            measure.data(:,2,ind) = t.b500;
+            measure.data(:,3,ind) = t.b1000;
+        else
+            measure.data(:,2,ind) = NaN*ones(size(t.b0));
+            measure.data(:,3,ind) = NaN*ones(size(t.b0));
+        end
+        measure.data(:,4,ind) = t.b1500;
+        if strcmp(label{ind,1}(1:6),'6shell')
+            measure.data(:,5,ind) = t.b2000;
+            measure.data(:,6,ind) = t.b2500;
+        else
+            measure.data(:,5,ind) = NaN*ones(size(t.b0));
+            measure.data(:,6,ind) = NaN*ones(size(t.b0));
+        end
+        measure.data(:,7,ind) = t.b3000;
+        measure.label{1,ind} = label{ind,1};
+    end
+    measure.metric = metric;
+    measure.data(strcmp(measure.SUBID(:,1),'20180531-ST001-MNBCP470431-v06-1-24mo'),:,4:6) = NaN;
+    
+    change = zeros(4,2);
+    for ind = 1:2
+            data3 = measure.data(:,:,3); data3=data3(:);
+            data6 = measure.data(:,:,6); data6=data6(:);
+            data1 = measure.data(:,:,ind); data1=data1(:);
+            data4 = measure.data(:,:,ind+3); data4=data4(:);
+            df1 = 100* ( data3 ./ data1 - 1 );
+            df4 = 100* ( data6 ./ data4 - 1 );
+            change(ind,1) = nanmean(df1);
+            change(ind+2,1) = nanmean(df4);
+            change(ind,2) = nanstd(df1);
+            change(ind+2,2) = nanstd(df4);
+    end
+    measure.relchange = change;
+end
+
+function draw_boxplot(measure,sb,ylimits,voxel_edge,bmin,bmax)
+     xtickpos_6shell=[2 6 10 14 18 22 26];
+    color1 = [
+            1 0 0
+            1 1 0
+            0 1 0
+            ];
+    xtickpos_2shell=[2 6 10];
+    color2 = [
+            0 0 0
+            1 0 1
+            0 1 1
+            ];    
+    
+    color = repmat(color1,size(measure.data,2),1);
+    group_num = 1;
+    data = [];
+    group = [];
+    for bvl = 1:size(measure.data,2)
+        for prt = 1:3
+            data = [data; squeeze(measure.data(:,bvl,prt))];
+            group = [group; group_num*ones(size(measure.data,1),1)];
+            group_num = group_num + 1;
+        end
+    end
+    subplot(2,5,(sb-1)*5+[3:5])
+    hold on
+    if strcmp(measure.metric,'FWHM [mm]')
+        draw_voxel_body_diagonal(voxel_edge,bmin,bmax,median(xtickpos_6shell));
+    end
+    if sb == 1
+        xticklbl=' ';
+        title('6-shell')
+    elseif sb == 2
+        xticklbl=bmin:500:bmax;
+        xlabel('b [s/mm^2]')
+    end
+    boxplot_graph(data,group,[ 1:3 5:7 9:11 13:15 17:19 21:23 25:27], xtickpos_6shell,xticklbl,color,ylimits)
+    if sb == 2 && strcmp(measure.metric,'tSNR')
+            draw_boxplot_legend(measure.label,[color1(end:-1:1,:); color2(end:-1:1,:)],'northeast')
+    end
+    hold off
+    pause(0.1)
+    
+    color = repmat(color2,3,1);
+    group_num = 1;
+    data = [];
+    group = [];
+    for bvl = 1:3:size(measure.data,2)
+        for prt = 4:6
+            data = [data; squeeze(measure.data(:,bvl,prt))];
+            group = [group; group_num*ones(size(measure.data,1),1)];
+            group_num = group_num + 1;
+        end
+    end
+    subplot(2,5,(sb-1)*5+[1:2])
+    hold on
+    if strcmp(measure.metric,'FWHM [mm]')
+        draw_voxel_body_diagonal(voxel_edge,bmin,bmax,median(xtickpos_2shell))     
+    end
+     if sb == 1
+        title('2-shell')
+        xticklbl=' ';
+    elseif sb == 2
+        xticklbl=bmin:1500:bmax;
+        xlabel('b [s/mm^2]')
+    end
+    boxplot_graph(data,group,[ 1:3 5:7 9:11], xtickpos_2shell,xticklbl,color,ylimits)
+    if sb == 2 && strcmp(measure.metric,'Inverse noise variance (CST)')
+            draw_boxplot_legend(measure.label,[color1(end:-1:1,:); color2(end:-1:1,:)],'northwest')
+    end
+    ylabel(measure.metric)
+    hold off
+end
+
+function boxplot_graph(data,group,positions,xpos,xticklbl,color,ylimits)
+    color_reverse = color(end:-1:1,:);
+    bh=boxplot(data,group,'positions',positions);
+    grid on
+    set(gca,'xtick',xpos,'xticklabel',xticklbl,'FontSize',14,'LineWidth',2)
+    hf = findobj(gca,'Tag','Box');
+    for j=1:length(hf)
+       patch(get(hf(j),'XData'),get(hf(j),'YData'),color(j,:),'FaceAlpha',.65);
+    end
+    for i=1:size(bh,1) % <- # graphics handles/x
+        for j = 1:size(bh,2)
+               if i == 1 || i == 2
+                        set(bh(i,j),'linewidth',2,'Color',color_reverse(j,:),'LineStyle','-');
+               elseif i == 3 || i == 4
+                       set(bh(i,j),'linewidth',3,'Color','k','LineStyle','-');
+               elseif i == 7
+                       set(bh(i,j),'Marker','.','MarkerSize',9);
+                elseif i ~= 6
+                        set(bh(i,j),'linewidth',2,'Color',color_reverse(j,:));
+                else
+                        set(bh(i,j),'linewidth',2,'Color',[0 0 0]);
+               end
+                pause(.05);
+        end
+    end
+    ylim(ylimits)
+end
+
+function draw_voxel_body_diagonal(voxel_edge,bmin,bmax,xpos_text)
+    clr=[0.6 0.6 0.6];
+    body_diag = voxel_edge*sqrt(3);
+    face_diag = voxel_edge*sqrt(2);
+    plot([bmin-200 bmax+200],[body_diag body_diag],'-.','LineWidth',3,'Color',clr);
+    plot([bmin-200 bmax+200],[face_diag face_diag],'-.','LineWidth',3,'Color',clr);
+    text(xpos_text,1.03*body_diag,'Voxel body diagonal','Color',clr,'HorizontalAlignment','Center','FontSize',14)
+    text(xpos_text,1.03*face_diag,'Voxel face diagonal','Color',clr,'HorizontalAlignment','Center','FontSize',14)
+end
+
+function draw_boxplot_legend(lbls,clr,loc)
+    for ind = 1:size(clr,1)
+        H(1,ind) = plot([-2 -2],[-2 -2],'-','Color',clr(ind,:),'LineWidth',10);
+    end
+    legend(H,lbls,'Location',loc)
+end
+
+function tbl = getsubvalue(sbid,roi,sub,protocol_name,mean_f1,mean_f2,mean_f3,...
+    mean_d,mean_dispersion2,mean_dispersion3)
+    tbl{1,1}=sub{sbid,1};
+    tbl(1,2:5)=protocol_name;
+    tbl{2,1} = [roi '-mean-f1'];
+    tbl{3,1} = [roi '-mean-f2'];
+    tbl{4,1} = [roi '-mean-f3'];
+    tbl{5,1} = [roi '-mean-d'];
+    tbl{6,1} = [roi '-mean-dispersion2'];
+    tbl{7,1} = [roi '-mean-dispersion3'];
+    tbl(2,2:5) = num2cell(mean_f1(sbid,:));
+    tbl(3,2:5) = num2cell(mean_f2(sbid,:));
+    tbl(4,2:5) = num2cell(mean_f3(sbid,:));
+    tbl(5,2:5) = num2cell(mean_d(sbid,:));
+    tbl(6,2:5) = num2cell(mean_dispersion2(sbid,:));
+    tbl(7,2:5) = num2cell(mean_dispersion3(sbid,:));   
+end
