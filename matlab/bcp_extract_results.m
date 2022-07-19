@@ -13,6 +13,7 @@ fntsz=14;
 lnwdth=2;
 clr_grey = [1 1 1]*0.4;
 voxel_edge = 1.5;% mm i.e. voxel size edge
+FAx_vec = 0:0.01:1;
 
 
 addpath('/home/range1-raid1/labounek/toolbox/matlab/spm12');
@@ -237,6 +238,8 @@ if extract_data == 1
     cc_prctl_ad = NaN*ones(size(sub,1),size(protocol_folder,1));
     cc_prctl_rd = NaN*ones(size(sub,1),size(protocol_folder,1));
     cc_prctl_d = NaN*ones(size(sub,1),size(protocol_folder,1));
+    
+   brain_fa_kernel = NaN*ones(size(FAx_vec,2),size(sub,1),size(protocol_folder,1));
 
     mv_mean = NaN*ones(size(sub,1),size(protocol_folder,1));
 
@@ -362,6 +365,11 @@ if extract_data == 1
                 cc_prctl_fa(sb,pr) = mean(cc_fa);
                 cc_prctl_fsum(sb,pr) = mean(cc_fsum);
                 cc_prctl_d(sb,pr) = mean(cc_d);
+                
+                brain_fa = FA(FA>0.01 & FA<0.99);
+                pd = fitdist(brain_fa,'Kernel');
+                y_pdf = pdf(pd,FAx_vec);
+                brain_fa_kernel(:,sb,pr) = y_pdf/sum(y_pdf);
             end
         end
         disp([sub{sb} ' processed.'])
@@ -495,6 +503,7 @@ dmri_id = [2 1 5 4 3 6]; % FA, MD, RD, AD, fsum and d indexes in data variable
 % tbl_slf_sub21 = getsubvalue(21,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
 % tbl_slf_sub31 = getsubvalue(31,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
 
+
 %% Results visualization - figure 1
 slf_xlbl='Fiber orientation dispersion';
 slf_ylbl='Fiber detection rate [%]';
@@ -520,7 +529,8 @@ subplot(2,2,4)
 draw_graph(age_lin',squeeze(ycrossinvexpfit(2,:,:))',protocol_marker,protocol_order,'plot',14,2,'ony','offn','n/a','n/a','n/a','n/a',lgnd_pos);
 draw_graph(age,slf_prctl_f3,protocol_marker,protocol_order,'scatter',14,2,'onn','offy','n/a',age_lbl,slf_ylbl,'n/a',lgnd_pos);
 xlim([age_min age_max])
-pause(0.1)
+print(fullfile(save_folder,'figure1'), '-dpng', '-r300')
+pause(0.2)
 %% Results visualization - figure 2
 ylbl = {'n/a'};
 ylbl = repmat(ylbl,size(yfit,1),size(yfit,2));
@@ -545,13 +555,15 @@ h(2).fig=figure(2);
 set(h(2).fig,'Position',[50 50 1800 1400])
 dmri_pos = [2 3 6];
 draw_matrixplot(age,data,age_lin,yfit,dmri_pos,protocol_name,protocol_marker,protocol_order,age_lbl,ylbl,ttle,3,3,[age_min age_max])
-pause(0.1)
+print(fullfile(save_folder,'figure2'), '-dpng', '-r300')
+pause(0.2)
 %% Results visualization - figure 3
 h(3).fig=figure(3);
 set(h(3).fig,'Position',[50 50 1800 1400])
 dmri_pos = [1 5 4];
 draw_matrixplot(age,data,age_lin,yfit,dmri_pos,protocol_name,protocol_marker,protocol_order,age_lbl,ylbl,ttle,3,3,[age_min age_max])
-pause(0.1)
+print(fullfile(save_folder,'figure3'), '-dpng', '-r300')
+pause(0.2)
 %% Results visualization - figure 4
 h(4).fig=figure(4);
 set(h(4).fig,'Position',[50 50 1300 1100])
@@ -563,24 +575,75 @@ subplot(2,2,3)
 p_slf_cross(:,:,3) = plot_cat_scatter(slf_dispersion2,protocol_marker,protocol_name,slf_xlbl,'n/a',[0 0.095],pthr,fntsz,lnwdth,clr_grey);
 subplot(2,2,4)
 p_slf_cross(:,:,4) = plot_cat_scatter(slf_dispersion3,protocol_marker,protocol_name,'n/a','n/a',[-0.018 0.15],pthr,fntsz,lnwdth,clr_grey);
+print(fullfile(save_folder,'figure4'), '-dpng', '-r300')
 pause(0.2)
 %% Results vislualization - figure 5 - FWHM and tSNR
 h(5).fig=figure(5);
 set(h(5).fig,'Position',[50 50 1300 1100])
 draw_boxplot(fwhm,1,[1.40 2.8],voxel_edge,bmin,bmax);pause(0.1);
 draw_boxplot(tsnr,2,[0 31],voxel_edge,bmin,bmax);pause(0.1);
+print(fullfile(save_folder,'figure5'), '-dpng', '-r300')
+pause(0.2)
 %% Results vislualization - figure 6 - SNR SLF and CST
 h(6).fig=figure(6);
 set(h(6).fig,'Position',[50 50 1300 1100])
 draw_boxplot(snr_slf,1,[1 9],voxel_edge,bmin,bmax);pause(0.1);
 draw_boxplot(snr_cst,2,[1 6],voxel_edge,bmin,bmax);pause(0.1);
-%% Results vislualization - figure 6 - SNR SLF and CST
+print(fullfile(save_folder,'figure6'), '-dpng', '-r300')
+pause(0.2)
+%% Results vislualization - figure 7 - SNR CC
 h(7).fig=figure(7);
 set(h(7).fig,'Position',[50 50 1300 1100])
 draw_boxplot(snr_cc,1,[1 7],voxel_edge,bmin,bmax);pause(0.1);
+print(fullfile(save_folder,'figure7'), '-dpng', '-r300')
+pause(0.2)
+%% Results visualization - figure 8 - FA kernels
+h(8).fig=figure(8);
+set(h(8).fig,'Position',[50 50 1500 550])
+draw_kernels(FAx_vec,100*brain_fa_kernel,protocol_marker,[0 0.9],tsnr_label,14,2,'FA','Probability [%]')
+print(fullfile(save_folder,'figure8'), '-dpng', '-r300')
+pause(0.2)
 %%
 disp('Everything done.')
 %%
+function draw_kernels(xvec,kernels,marker,xlimits,labels,fntsz,lnwdth,xlbl,ylbl)
+        x_ax = [xvec(1), xvec, xvec(end:-1:1)];
+        for pr = 1:size(kernels,3)
+            pdfs = kernels(:,:,pr);
+            pdfs_sum = sum(pdfs);
+            pdfs(:,isnan(pdfs_sum)) = [];
+
+            pdfs_mean(:,pr) = mean(pdfs,2);
+            
+            Q=zeros(size(pdfs,1),3);
+            for t = 1:size(pdfs,1)            
+                Q(t,1) = quantile(pdfs(t,:),0.25); % compute 25th percentile (first quartile)
+                Q(t,2) =quantile(pdfs(t,:),0.5); % compute 50th percentile (second quartile)
+                Q(t,3) = quantile(pdfs(t,:),0.75); % compute 75th percentile (third quartile)
+            end
+            kernel_interval = [Q(1,3); Q(:,1); Q(end:-1:1,3)];
+            
+            fill(x_ax, kernel_interval, 1,....
+                'facecolor',marker{pr,1}(1), ...
+                'edgecolor','none', ...
+                'facealpha', 0.35);
+                if pr == 1
+                        hold on
+                end
+        end
+        for pr = 1:size(kernels,3)
+                H(pr) = plot(xvec,pdfs_mean(:,pr),'-.','Color',marker{pr,1}(1), 'LineWidth', 3);
+        end
+        hold off
+        grid on
+        legend(H([4:6 1:3]),labels)
+        xlim(xlimits)
+        xlabel(xlbl)
+        ylabel(ylbl)
+        set(gca,'LineWidth',lnwdth,...
+             'FontSize',fntsz)
+end
+
 function [tbl, p_tbl] = build_dmri_table(data,dmri_id,protocol_name,age)
     tbl = cell(0,0);
     p_tbl = ones(size(data,3),size(data,1),size(data,2));
