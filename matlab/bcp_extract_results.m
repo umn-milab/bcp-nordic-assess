@@ -541,8 +541,8 @@ snr_cc.metric = [snr_cc.metric ' (CC)'];
 bmin = min(fwhm.bvals);
 bmax = max(fwhm.bvals);
 %% Results talbe of microstructural measurements
-dmri_id = [2 1 5 4 3 6]; % FA, MD, RD, AD, fsum and d indexes in data variable
-% [tbl_dmri, tbl_dmri_p] = build_dmri_table(data,dmri_id,protocol_name,age);
+dmri_id = [2 1 5 4 3 6 7 8 9]; % FA, MD, RD, AD, fsum, d , kappa, NDI and ODI indexes in data variable
+[tbl_dmri, tbl_dmri_p] = build_dmri_table(data,dmri_id,protocol_name,age);
 %% Extract subject-specific values (getsubvalue needs to be updated)
 % tbl_slf_sub3 = getsubvalue(3,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
 % tbl_slf_sub5 = getsubvalue(5,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
@@ -718,6 +718,9 @@ function [tbl, p_tbl] = build_dmri_table(data,dmri_id,protocol_name,age)
         tbl{1,9,z} = 'AD';
         tbl{1,11,z} = 'fsum';
         tbl{1,13,z} = 'd';
+        tbl{1,15,z} = 'kappa';
+        tbl{1,17,z} = 'NDI';
+        tbl{1,19,z} = 'ODI';
         tbl{2,1,z} = 'Mean / STD';
         tbl{8,1,z} = 'CoV [%]';
         tbl{14,1,z} = 'Corr-Age';
