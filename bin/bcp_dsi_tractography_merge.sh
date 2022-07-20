@@ -31,7 +31,7 @@ for TRACT in Corticospinal_Tract_L; do
 			    if [ -f $RESULTFOLDER/$folder/$SUB/dsistudio/${TRACT}/bedpostX.${TRACT}.stat.txt ]; then
 			        NTRACT=$(cat $RESULTFOLDER/$folder/$SUB/dsistudio/${TRACT}/bedpostX.${TRACT}.stat.txt | grep "^number of tracts" | cut -d$'\t' -f2)
 			        echo $NTRACT
-			        exit
+			        exit #comment
 				    #tail -n 1 $RESULTFOLDER/tsnr-$folder/$SUB/tsnrdwibrain.tsv >> $RESULTFOLDER/${folder}_tsnrdwibrain.tsv
 				    #tail -n 1 $RESULTFOLDER/tsnr-$folder/$SUB/fwhm.tsv >> $RESULTFOLDER/${folder}_fwhm.tsv
 			    #else
