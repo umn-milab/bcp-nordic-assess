@@ -31,7 +31,11 @@ for TRACT in Corticospinal_Tract_L; do
 			    TRACTFILE=$RESULTFOLDER/$folder/$SUB/dsistudio/${TRACT}/bedpostX.${TRACT}
 			    if [ -f $TRACTFILE.stat.txt ]; then
 			        NTRACT=$(cat $TRACTFILE.stat.txt | grep "^number of tracts" | cut -d$'\t' -f2)
-			        echo $NTRACT
+			        MLENGTH=$(cat $TRACTFILE.stat.txt | grep "^mean length(mm)" | cut -d$'\t' -f2)
+			        SPAN=$(cat $TRACTFILE.stat.txt | grep "^span(mm)" | cut -d$'\t' -f2)
+			        
+			        
+			        echo -e "$SUB\t$NTRACT\t$MLENGTH\t$SPAN" >> $TABLEFOLDER/${folder}_dsistudio_${TRACT}.tsv
 			        exit
 				    #tail -n 1 $RESULTFOLDER/tsnr-$folder/$SUB/tsnrdwibrain.tsv >> $RESULTFOLDER/${folder}_tsnrdwibrain.tsv
 				    #tail -n 1 $RESULTFOLDER/tsnr-$folder/$SUB/fwhm.tsv >> $RESULTFOLDER/${folder}_fwhm.tsv
