@@ -37,20 +37,41 @@ for TRACT in Corticospinal_Tract_L; do
 			        ELONGATION=$(cat $TRACTFILE.stat.txt | grep "^elongation" | cut -d$'\t' -f2)
 			        DIAMETER=$(cat $TRACTFILE.stat.txt | grep "^diameter(mm)" | cut -d$'\t' -f2)
 			        VOLUME=$(cat $TRACTFILE.stat.txt | grep "^volume(mm^3)" | cut -d$'\t' -f2)
+			        TRUNKVOLUME=$(cat $TRACTFILE.stat.txt | grep "^trunk volume(mm^3)" | cut -d$'\t' -f2)
+			        BRANCHVOLUME=$(cat $TRACTFILE.stat.txt | grep "^branch volume(mm^3)" | cut -d$'\t' -f2)
+			        SURFACE=$(cat $TRACTFILE.stat.txt | grep "^total surface area(mm^2)" | cut -d$'\t' -f2)
+			        ENDRADIUS=$(cat $TRACTFILE.stat.txt | grep "^total radius of end regions(mm)" | cut -d$'\t' -f2)
+			        ENDSURFACE=$(cat $TRACTFILE.stat.txt | grep "^total area of end regions(mm^2)" | cut -d$'\t' -f2)
+			        IRREGULARITY=$(cat $TRACTFILE.stat.txt | grep "^irregularity" | cut -d$'\t' -f2)
+			        ENDSURFACE1=$(cat $TRACTFILE.stat.txt | grep "^area of end region 1(mm^2)" | cut -d$'\t' -f2)
+			        ENDRADIUS1=$(cat $TRACTFILE.stat.txt | grep "^radius of end region 1(mm)" | cut -d$'\t' -f2)
+			        ENDIRREGULARITY1=$(cat $TRACTFILE.stat.txt | grep "^irregularity of end region 1" | cut -d$'\t' -f2)
+			        ENDSURFACE2=$(cat $TRACTFILE.stat.txt | grep "^area of end region 2(mm^2)" | cut -d$'\t' -f2)
+			        ENDRADIUS2=$(cat $TRACTFILE.stat.txt | grep "^radius of end region 2(mm)" | cut -d$'\t' -f2)
+			        ENDIRREGULARITY2=$(cat $TRACTFILE.stat.txt | grep "^irregularity of end region 2" | cut -d$'\t' -f2)
+			        QA=$(cat $TRACTFILE.stat.txt | grep "^qa" | cut -d$'\t' -f2)
+			        FA=$(cat $TRACTFILE.stat.txt | grep "^FA" | cut -d$'\t' -f2)
+			        FSUM=$(cat $TRACTFILE.stat.txt | grep "^fsum" | cut -d$'\t' -f2)
+			        AD=$(cat $TRACTFILE.stat.txt | grep "^AD" | cut -d$'\t' -f2)
+			        MD=$(cat $TRACTFILE.stat.txt | grep "^MD" | cut -d$'\t' -f2)
+			        RD=$(cat $TRACTFILE.stat.txt | grep "^RD" | cut -d$'\t' -f2)
+			        D=$(cat $TRACTFILE.stat.txt | grep "^d" | tail -n 1 | cut -d$'\t' -f2)
+			        KAPPA=$(cat $TRACTFILE.stat.txt | grep "^kappa" | cut -d$'\t' -f2)
+			        FICVF=$(cat $TRACTFILE.stat.txt | grep "^ficvf" | cut -d$'\t' -f2)
+			        FISO=$(cat $TRACTFILE.stat.txt | grep "^fiso" | cut -d$'\t' -f2)
+			        ODI=$(cat $TRACTFILE.stat.txt | grep "^odi" | cut -d$'\t' -f2)
+			        F1DISPERSION=$(cat $TRACTFILE.stat.txt | grep "^f1dispersion" | cut -d$'\t' -f2)
+			        F2DISPERSION=$(cat $TRACTFILE.stat.txt | grep "^f2dispersion" | cut -d$'\t' -f2)
+			        F3DISPERSION=$(cat $TRACTFILE.stat.txt | grep "^f3dispersion" | cut -d$'\t' -f2)
+			        fulldataFA=$(cat $TRACTFILE.stat.txt | grep "^fulldataFA" | cut -d$'\t' -f2)
+			        fulldataAD=$(cat $TRACTFILE.stat.txt | grep "^fulldataAD" | cut -d$'\t' -f2)
+			        fulldataMD=$(cat $TRACTFILE.stat.txt | grep "^fulldataMD" | cut -d$'\t' -f2)
+			        fulldataRD=$(cat $TRACTFILE.stat.txt | grep "^fulldataRD" | cut -d$'\t' -f2)
 			        
-			        
-			        echo -e "$SUB\t$NTRACT\t$MLENGTH\t$SPAN\t$CURL\t$ELONGATION\t$DIAMETER\t$VOLUME" >> $TABLEFOLDER/${folder}_dsistudio_${TRACT}.tsv
+			        echo -e "$SUB\t$NTRACT\t$MLENGTH\t$SPAN\t$CURL\t$ELONGATION\t$DIAMETER\t$VOLUME\t$TRUNKVOLUME\t$BRANCHVOLUME\t$SURFACE\t$ENDRADIUS\t$ENDSURFACE\t$IRREGULARITY\t$ENDSURFACE1\t$ENDRADIUS1\t$ENDIRREGULARITY1\t$ENDSURFACE2\t$ENDRADIUS2\t$ENDIRREGULARITY2\t$QA\t$FA\t$FSUM\t$AD\t$MD\t$RD\t$D\t$KAPPA\t$FICVF\t$FISO\t$ODI\t$F1DISPERSION\t$F2DISPERSION\t$F3DISPERSION\t$fulldataFA\t$fulldataAD\t$fulldataMD\t$fulldataRD" >> $TABLEFOLDER/${folder}_dsistudio_${TRACT}.tsv
 			        exit
-				    #tail -n 1 $RESULTFOLDER/tsnr-$folder/$SUB/tsnrdwibrain.tsv >> $RESULTFOLDER/${folder}_tsnrdwibrain.tsv
-				    #tail -n 1 $RESULTFOLDER/tsnr-$folder/$SUB/fwhm.tsv >> $RESULTFOLDER/${folder}_fwhm.tsv
-			    #else
-				#    if [ $PRCTL == "6shell" ];then
-				#	    echo -e "$SUB\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN" >> $RESULTFOLDER/${folder}_tsnrdwibrain.tsv
-				#	    echo -e "$SUB\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN" >> $RESULTFOLDER/${folder}_fwhm.tsv
-				#    else
-				#	    echo -e "$SUB\tNaN\tNaN\tNaN" >> $RESULTFOLDER/${folder}_tsnrdwibrain.tsv
-				#	    echo -e "$SUB\tNaN\tNaN\tNaN" >> $RESULTFOLDER/${folder}_fwhm.tsv
-				#    fi
+			    else
+			        echo -e "$SUB\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN" >> $TABLEFOLDER/${folder}_dsistudio_${TRACT}.tsv
 			    fi
 		    done
 	    done
