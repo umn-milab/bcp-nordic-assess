@@ -8,7 +8,7 @@ TABLEFOLDER=$DATAFOLDER/tables
 
 cd $NIIFOLDER
 
-for TRACT in Corticospinal_Tract_L; do
+for TRACT in Corticospinal_Tract_L Corticospinal_Tract_R Superior_Longitudinal_Fasciculus1_L Superior_Longitudinal_Fasciculus2_L Superior_Longitudinal_Fasciculus3_L Superior_Longitudinal_Fasciculus1_R Superior_Longitudinal_Fasciculus2_R Superior_Longitudinal_Fasciculus3_R Corpus_Callosum_Body Corpus_Callosum_Forceps_Major Corpus_Callosum_Forceps_Minor Corpus_Callosum_Tapetum; do
     for BASENAME in dmri79 dmri79-offline dmri79-nordic dmri-6shell dmri-6shell-offline dmri-6shell-nordic; do
         echo -e "SUBID\tnumber-of-tracts\tmean-length(mm)\tspan(mm)\tcurl\telongation\tdiameter(mm)\tvolume(mm^3)\ttrunk-volume(mm^3)\tbranch-volume(mm^3)\ttotal-surface-area(mm^2)\ttotal-radius-of-end-regions(mm)\ttotal-area-of-end-regions(mm^2)\tirregularity\tarea-of-end-region-1(mm^2)\tradius-of-end-region-1(mm)\tirregularity-of-end-region-1\tarea-of-end-region-2(mm^2)\tradius-of-end-region-2(mm)\tirregularity-of-end-region-2\tqa\tFA\tfsum\tAD\tMD\tRD\td\tkappa\tficvf\tfiso\todi\tf1dispersion\tf2dispersion\tf3dispersion\tfulldataFA\tfulldataAD\tfulldataMD\tfulldataRD" > $TABLEFOLDER/${BASENAME}_dsistudio_${TRACT}.tsv
     done  
@@ -42,7 +42,7 @@ for TRACT in Corticospinal_Tract_L; do
 			        SURFACE=$(cat $TRACTFILE.stat.txt | grep "^total surface area(mm^2)" | cut -d$'\t' -f2)
 			        ENDRADIUS=$(cat $TRACTFILE.stat.txt | grep "^total radius of end regions(mm)" | cut -d$'\t' -f2)
 			        ENDSURFACE=$(cat $TRACTFILE.stat.txt | grep "^total area of end regions(mm^2)" | cut -d$'\t' -f2)
-			        IRREGULARITY=$(cat $TRACTFILE.stat.txt | grep "^irregularity" | cut -d$'\t' -f2)
+			        IRREGULARITY=$(cat $TRACTFILE.stat.txt | grep "^irregularity" | head -n 1 | cut -d$'\t' -f2)
 			        ENDSURFACE1=$(cat $TRACTFILE.stat.txt | grep "^area of end region 1(mm^2)" | cut -d$'\t' -f2)
 			        ENDRADIUS1=$(cat $TRACTFILE.stat.txt | grep "^radius of end region 1(mm)" | cut -d$'\t' -f2)
 			        ENDIRREGULARITY1=$(cat $TRACTFILE.stat.txt | grep "^irregularity of end region 1" | cut -d$'\t' -f2)
