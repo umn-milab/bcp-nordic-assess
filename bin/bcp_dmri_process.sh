@@ -53,9 +53,6 @@ main()
 		if [ -f $PREPROCFOLDER/B_NORDIC_2*DWIdir79AP*.nii.gz ];then
 			DMRI_AP=$PREPROCFOLDER/B_NORDIC_2*DWIdir79AP*.nii.gz
 			DMRI_PA=$PREPROCFOLDER/B_NORDIC_2*DWIdir79PA*.nii.gz
-		elif [ -f $PREPROCFOLDER/A_NORDIC_2*DWIdir79AP*.nii.gz ];then
-			DMRI_AP=$PREPROCFOLDER/A_NORDIC_2*DWIdir79AP*.nii.gz
-			DMRI_PA=$PREPROCFOLDER/A_NORDIC_2*DWIdir79PA*.nii.gz
 		elif [ -f $PREPROCFOLDER/NORDIC_2*DWIdir79AP*_flip.nii.gz ];then
 			DMRI_AP=$PREPROCFOLDER/NORDIC_2*DWIdir79AP*_flip.nii.gz
 			DMRI_PA=$PREPROCFOLDER/NORDIC_2*DWIdir79PA*_flip.nii.gz
@@ -72,9 +69,6 @@ main()
 		if [ -f $PREPROCFOLDER/B_NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz ];then
 			DMRI_AP=$PREPROCFOLDER/B_NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz
 			DMRI_PA=$PREPROCFOLDER/B_NORDIC_2*DWIPAbHCPpilotoption16shell*.nii.gz
-		elif [ -f $PREPROCFOLDER/A_NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz ];then
-			DMRI_AP=$PREPROCFOLDER/A_NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz
-			DMRI_PA=$PREPROCFOLDER/A_NORDIC_2*DWIPAbHCPpilotoption16shell*.nii.gz
 		elif [ -f $PREPROCFOLDER/NORDIC_2*DWIAPbHCPpilotoption16shell*_flip.nii.gz ];then
 			DMRI_AP=$PREPROCFOLDER/NORDIC_2*DWIAPbHCPpilotoption16shell*_flip.nii.gz
 			DMRI_PA=$PREPROCFOLDER/NORDIC_2*DWIPAbHCPpilotoption16shell*_flip.nii.gz
@@ -370,7 +364,6 @@ diff_prep()
 	
 	nvols=`${FSLDIR}/bin/fslval $DMRI_AP dim4`
 	if [ $nvols -eq 83 ] || [ $nvols -eq 154 ];then
-	#if [ $PRT == "dmri-6shell-offline" ];then # [ $PRT == "dmri79-offline" ] || 
 		fslsplit ${DMRI_AP} tmpap
 		rm `ls tmpap*.nii.gz | tail -3`
 		fslsplit ${DMRI_AP} tmppa
