@@ -33,9 +33,13 @@ for TRACT in Corticospinal_Tract_L; do
 			        NTRACT=$(cat $TRACTFILE.stat.txt | grep "^number of tracts" | cut -d$'\t' -f2)
 			        MLENGTH=$(cat $TRACTFILE.stat.txt | grep "^mean length(mm)" | cut -d$'\t' -f2)
 			        SPAN=$(cat $TRACTFILE.stat.txt | grep "^span(mm)" | cut -d$'\t' -f2)
+			        CURL=$(cat $TRACTFILE.stat.txt | grep "^curl" | cut -d$'\t' -f2)
+			        ELONGATION=$(cat $TRACTFILE.stat.txt | grep "^elongation" | cut -d$'\t' -f2)
+			        DIAMETER=$(cat $TRACTFILE.stat.txt | grep "^diameter(mm)" | cut -d$'\t' -f2)
+			        VOLUME=$(cat $TRACTFILE.stat.txt | grep "^volume(mm^3)" | cut -d$'\t' -f2)
 			        
 			        
-			        echo -e "$SUB\t$NTRACT\t$MLENGTH\t$SPAN" >> $TABLEFOLDER/${folder}_dsistudio_${TRACT}.tsv
+			        echo -e "$SUB\t$NTRACT\t$MLENGTH\t$SPAN\t$CURL\t$ELONGATION\t$DIAMETER\t$VOLUME" >> $TABLEFOLDER/${folder}_dsistudio_${TRACT}.tsv
 			        exit
 				    #tail -n 1 $RESULTFOLDER/tsnr-$folder/$SUB/tsnrdwibrain.tsv >> $RESULTFOLDER/${folder}_tsnrdwibrain.tsv
 				    #tail -n 1 $RESULTFOLDER/tsnr-$folder/$SUB/fwhm.tsv >> $RESULTFOLDER/${folder}_fwhm.tsv
