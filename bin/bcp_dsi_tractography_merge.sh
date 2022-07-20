@@ -28,8 +28,8 @@ for TRACT in Corticospinal_Tract_L; do
 			    elif [ $donordic -eq 2 ] && [ $PRCTL == "dmri79" ];then
 				    folder="$PRCTL-offline"
 			    fi
-			    if [ -f $RESULTFOLDER/$folder/$SUB/dsistudio/bedpostX.${TRACT}.stat.txt ]; then
-			        NTRACT=$(cat $RESULTFOLDER/$folder/$SUB/dsistudio/bedpostX.${TRACT}.stat.txt | grep "^number of tracts" | cut -d$'\t' -f2)
+			    if [ -f $RESULTFOLDER/$folder/$SUB/dsistudio/${TRACT}/bedpostX.${TRACT}.stat.txt ]; then
+			        NTRACT=$(cat $RESULTFOLDER/$folder/$SUB/dsistudio/${TRACT}/bedpostX.${TRACT}.stat.txt | grep "^number of tracts" | cut -d$'\t' -f2)
 			        echo $NTRACT
 			        exit
 				    #tail -n 1 $RESULTFOLDER/tsnr-$folder/$SUB/tsnrdwibrain.tsv >> $RESULTFOLDER/${folder}_tsnrdwibrain.tsv
