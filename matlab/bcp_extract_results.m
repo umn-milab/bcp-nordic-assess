@@ -99,6 +99,46 @@ snr_cc_pa_filename = {
     'dmri79-nordic_pa_snrdwi_ants_jhu_cc.tsv'
     };
 
+tract_list = {
+        'Corticospinal_Tract_L'
+        'Corticospinal_Tract_R'
+        'Superior_Longitudinal_Fasciculus1_L'
+        'Superior_Longitudinal_Fasciculus1_R'
+        'Superior_Longitudinal_Fasciculus2_L'
+        'Superior_Longitudinal_Fasciculus2_R'
+        'Superior_Longitudinal_Fasciculus3_L'
+        'Superior_Longitudinal_Fasciculus3_R'
+        'Corpus_Callosum_Body'
+        'Corpus_Callosum_Forceps_Major'
+        'Corpus_Callosum_Forceps_Minor'
+        };
+tract_keywords = {
+        'Corticospinal_Tract'
+        'Superior_Longitudinal_Fasciculus'
+        'Corpus_Callosum'
+        'Superior_Longitudinal_Fasciculus1'
+        'Superior_Longitudinal_Fasciculus2'
+        'Superior_Longitudinal_Fasciculus3'
+        };
+
+% tract_cst_L_filename = {
+%         'dmri-6shell_dsistudio_Corticospinal_Tract_L.tsv'
+%         'dmri-6shell-offline_dsistudio_Corticospinal_Tract_L.tsv'
+%         'dmri-6shell-nordic_dsistudio_Corticospinal_Tract_L.tsv'
+%         'dmri79_dsistudio_Corticospinal_Tract_L.tsv'
+%         'dmri79-offline_dsistudio_Corticospinal_Tract_L.tsv'
+%         'dmri79-nordic_dsistudio_Corticospinal_Tract_L.tsv'
+%         };
+% 
+% tract_cst_R_filename = {
+%         'dmri-6shell_dsistudio_Corticospinal_Tract_R.tsv'
+%         'dmri-6shell-offline_dsistudio_Corticospinal_Tract_R.tsv'
+%         'dmri-6shell-nordic_dsistudio_Corticospinal_Tract_R.tsv'
+%         'dmri79_dsistudio_Corticospinal_Tract_R.tsv'
+%         'dmri79-offline_dsistudio_Corticospinal_Tract_R.tsv'
+%         'dmri79-nordic_dsistudio_Corticospinal_Tract_R.tsv'
+%         };
+
 if extract_data == 1
     g = fittype('a-b*exp(-c*x)');
     fitorder=3;
@@ -540,6 +580,13 @@ snr_cc.metric = [snr_cc.metric ' (CC)'];
 
 bmin = min(fwhm.bvals);
 bmax = max(fwhm.bvals);
+%% Extract tractography measurements
+for trid = 1:size(tract_list,1)
+        tract(trid,1) = build_tractography_measurements(table_folder,protocol_folder,tract_list{trid,1},protocol_name);
+end
+for trid = 1:size(tract_keywords,1)
+        tractometry(trid,1) = merge_tractography_measurements(tract,tract_keywords{trid,1});
+end
 %% Results talbe of microstructural measurements
 dmri_id = [2 1 5 4 3 6 7 8 9]; % FA, MD, RD, AD, fsum, d , kappa, NDI and ODI indexes in data variable
 [tbl_dmri, tbl_dmri_p] = build_dmri_table(data,dmri_id,protocol_name,age);
@@ -970,6 +1017,63 @@ function m=nmi_eval(x,y)
     x=round(11*((x-min(x))/(max(x)-min(x))));
     y=round(11*((y-min(y))/(max(y)-min(y))));
     m = nmi(x,y);
+end
+
+function tract = build_tractography_measurements(table_folder,basename,tract_name,protocol)
+        tract.name = tract_name;
+        for ind = 1:size(basename,1)
+                t = tdfread(fullfile(table_folder,[basename{ind,1} '_dsistudio_' tract_name '.tsv']));
+                tract.SUBID(:,ind) = cellstr(t.SUBID);
+                tract.number_of_tracts(:,ind) = t.number_of_tracts;
+                tract.mean_length_mm(:,ind) = t.mean_length_mm;
+                tract.span_mm(:,ind) = t.span_mm;
+                tract.curl(:,ind) = t.curl;
+                tract.elongation(:,ind) = t.elongation;
+                tract.diameter_mm(:,ind) = t.diameter_mm;
+                tract.volume_mm3(:,ind) = t.volume_mm3;
+                tract.trunk_volume_mm3(:,ind) = t.trunk_volume_mm3;
+                tract.branch_volume_mm3(:,ind) = t.branch_volume_mm3;
+                tract.total_surface_area_mm2(:,ind) = t.total_surface_area_mm2;
+                tract.total_radius_of_end_regions_mm(:,ind) = t.total_radius_of_end_regions_mm;
+                tract.total_area_of_end_regions_mm2(:,ind) = t.total_area_of_end_regions_mm2;
+                tract.irregularity(:,ind) = t.irregularity;
+                tract.area_of_end_region_1_mm2(:,ind) = t.area_of_end_region_1_mm2;
+                tract.radius_of_end_region_1_mm(:,ind) = t.radius_of_end_region_1_mm;
+                tract.irregularity_of_end_region_1(:,ind) = t.irregularity_of_end_region_1;
+                tract.area_of_end_region_2_mm2(:,ind) = t.area_of_end_region_2_mm2;
+                tract.radius_of_end_region_2_mm(:,ind) = t.radius_of_end_region_2_mm;
+                tract.irregularity_of_end_region_2(:,ind) = t.irregularity_of_end_region_2;
+                tract.qa(:,ind) = t.qa;
+                tract.FA(:,ind) = t.FA;
+                tract.fsum(:,ind) = t.fsum;
+                tract.AD(:,ind) = t.AD;
+                tract.MD(:,ind) = t.MD;
+                tract.RD(:,ind) = t.RD;
+                tract.d(:,ind) = t.d;
+                tract.kappa(:,ind) = t.kappa;
+                tract.ficvf(:,ind) = t.ficvf;
+                tract.fiso(:,ind) = t.fiso;
+                tract.odi(:,ind) = t.odi;
+                tract.fulldataFA(:,ind) = t.fulldataFA;
+                tract.fulldataAD(:,ind) = t.fulldataAD;
+                tract.fulldataMD(:,ind) = t.fulldataMD;
+                tract.fulldataRD(:,ind) = t.fulldataRD;
+        end
+        tract.protocol = protocol';
+end
+
+function tractometry = merge_tractography_measurements(tract,keyword)
+        tractometry.name = keyword;
+        pos = contains({tract.name}',keyword);
+        pos_1st = find(pos==1,1);
+        subid = tract(pos_1st,1).SUBID; tractometry.SUBID = subid;
+        
+        x = size(subid,1); y = size(subid,2); z = sum(pos);
+        
+        pom = [tract(pos,1).number_of_tracts]; pom = reshape(pom,x,y,z); tractometry.number_of_tracts = sum(pom,3);
+        pom = [tract(pos,1).volume_mm3]; pom = reshape(pom,x,y,z); tractometry.volume_mm3 = sum(pom,3);
+        
+        tractometry.protocol = tract(pos_1st,1).protocol;
 end
 
 function measure = build_measurements(table_folder,filename,label,metric)

@@ -10,7 +10,7 @@ cd $NIIFOLDER
 
 for TRACT in Corticospinal_Tract_L Corticospinal_Tract_R Superior_Longitudinal_Fasciculus1_L Superior_Longitudinal_Fasciculus2_L Superior_Longitudinal_Fasciculus3_L Superior_Longitudinal_Fasciculus1_R Superior_Longitudinal_Fasciculus2_R Superior_Longitudinal_Fasciculus3_R Corpus_Callosum_Body Corpus_Callosum_Forceps_Major Corpus_Callosum_Forceps_Minor Corpus_Callosum_Tapetum; do
     for BASENAME in dmri79 dmri79-offline dmri79-nordic dmri-6shell dmri-6shell-offline dmri-6shell-nordic; do
-        echo -e "SUBID\tnumber-of-tracts\tmean-length(mm)\tspan(mm)\tcurl\telongation\tdiameter(mm)\tvolume(mm^3)\ttrunk-volume(mm^3)\tbranch-volume(mm^3)\ttotal-surface-area(mm^2)\ttotal-radius-of-end-regions(mm)\ttotal-area-of-end-regions(mm^2)\tirregularity\tarea-of-end-region-1(mm^2)\tradius-of-end-region-1(mm)\tirregularity-of-end-region-1\tarea-of-end-region-2(mm^2)\tradius-of-end-region-2(mm)\tirregularity-of-end-region-2\tqa\tFA\tfsum\tAD\tMD\tRD\td\tkappa\tficvf\tfiso\todi\tf1dispersion\tf2dispersion\tf3dispersion\tfulldataFA\tfulldataAD\tfulldataMD\tfulldataRD" > $TABLEFOLDER/${BASENAME}_dsistudio_${TRACT}.tsv
+        echo -e "SUBID\tnumber_of_tracts\tmean_length_mm\tspan_mm\tcurl\telongation\tdiameter_mm\tvolume_mm3\ttrunk_volume_mm3\tbranch_volume_mm3\ttotal_surface_area_mm2\ttotal_radius_of_end_regions_mm\ttotal_area_of_end_regions_mm2\tirregularity\tarea_of_end_region_1_mm2\tradius_of_end_region_1_mm\tirregularity_of_end_region_1\tarea_of_end_region_2_mm2\tradius_of_end_region_2_mm\tirregularity_of_end_region_2\tqa\tFA\tfsum\tAD\tMD\tRD\td\tkappa\tficvf\tfiso\todi\tf1dispersion\tf2dispersion\tf3dispersion\tfulldataFA\tfulldataAD\tfulldataMD\tfulldataRD" > $TABLEFOLDER/${BASENAME}_dsistudio_${TRACT}.tsv
     done  
     for SUB in `ls -d 20*mo`; do
 	    for PRCTL in 6shell dmri79; do
@@ -75,4 +75,5 @@ for TRACT in Corticospinal_Tract_L Corticospinal_Tract_R Superior_Longitudinal_F
 		    done
 	    done
     done
+	echo "Merge of tractography results for $TRACT is done."
 done
