@@ -361,7 +361,7 @@ main()
 				if [ $STAGE -eq 5 ] || [ $STAGE -eq 6 ];then
 			    	singularity exec -B /etc/machine-id -B /var,/run -B $HDDLIST $DSISTUDIOPATH/dsistudio_latest.sif dsi_studio --action=atk --source=bedpostX.fib.gz --track_id=$TRACTLIST --length_ratio=0.60 --tolerance=16 --track_voxel_ratio=4.0 --tip=16 --interpolation=0 --export_stat=1 --export_trk=1 --overwrite=0 --default_mask=0 --thread_count=$DSICPUS >> $DSITRACTLOGFILE.txt
 				elif [ $STAGE -eq 7 ] || [ $STAGE -eq 8 ];then
-					singularity exec -B /etc/machine-id -B /var,/run -B $HDDLIST $DSISTUDIOPATH/dsistudio_latest.sif dsi_studio --action=atk --source=bedpostX.fib.gz --track_id=$TRACTLIST --length_ratio=0.60 --tolerance=16 --fiber_count=200000 --tip=16 --interpolation=0 --export_stat=1 --export_trk=1 --overwrite=0 --default_mask=0 --thread_count=$DSICPUS >> $DSITRACTLOGFILE.txt
+					singularity exec -B /etc/machine-id -B /var,/run -B $HDDLIST $DSISTUDIOPATH/dsistudio_latest.sif dsi_studio --action=atk --source=bedpostX.fib.gz --track_id=$TRACTLIST --length_ratio=0.60 --tolerance=16 --fiber_count=1000000 --tip=16 --interpolation=0 --export_stat=1 --export_trk=1 --overwrite=0 --default_mask=0 --thread_count=$DSICPUS >> $DSITRACTLOGFILE.txt
 				fi
 			    dt=$(date '+%Y/%m/%d %H:%M:%S');
 			    echo "$dt $SUB: tractography in DSI Studio done"

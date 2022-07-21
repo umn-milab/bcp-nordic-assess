@@ -113,7 +113,7 @@ for SUB in 20180401-ST001-MNBCP981664-v03-1-8mo;do
                             TMP=5g
                             QUEUE=msismall
 						elif [ $STAGE -eq 7 ] || [ $STAGE -eq 8 ];then
-                            TIME="39:55:00"
+                            TIME="69:55:00"
                             NTASKS=$DSICPUS
                             MEM=4g
                             TMP=5g
