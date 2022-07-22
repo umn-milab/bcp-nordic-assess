@@ -497,7 +497,7 @@ eddy_function()
 	echo "${yellow}$(date +%x_%T): Starting eddy on data in $DATA folder!${normal}"
 	cd $DATA
 	EDDYCMD="eddy_openmp"
-	${EDDYCMD} --imain=eddy_input.nii.gz --mask=b0_topup_mean_brain_mask.nii.gz --index=index.txt --acqp=acq_file.txt --bvecs=eddy_input.bvec --bvals=eddy_input.bval --topup=topup --out=eddy -v --data_is_shelled > eddy_stdout.txt
+	${EDDYCMD} --imain=eddy_input.nii.gz --mask=b0_topup_mean_brain_mask.nii.gz --index=index.txt --acqp=acq_file.txt --bvecs=eddy_input.bvec --bvals=eddy_input.bval --topup=topup --out=eddy -v --data_is_shelled  > eddy_stdout.txt # --repol
 	echo "${yellow}$(date +%x_%T): eddy on data in $DATA folder is done.${normal}"
 }
 #-----------------------------------------------------------------------------------------------------------
