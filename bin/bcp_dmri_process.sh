@@ -338,7 +338,7 @@ main()
 		    dt=$(date '+%Y/%m/%d %H:%M:%S');
 		    echo "$dt $SUB: bedpostx_gpu done"
 	    fi
-    elif [ $STAGE -eq 6 ] || [ $STAGE -eq 0 ];then
+    elif [ $STAGE -eq 5 ] || [ $STAGE -eq 0 ];then
 	    #SESSNAME=$(echo $SUB | awk -F'/' '{print $2}')
 	    if [ ! -f $RESULTFOLDER/dsistudio/bedpostX.fib.gz ]; then
 		    dt=$(date '+%Y/%m/%d %H:%M:%S');
