@@ -81,7 +81,7 @@ for SUB in `ls -d 2*o`;do
                 create_folders $SNRJOBFOLDER $SUB
                 if [ ! -f $JOBFOLDER/$SUB/dsistudio/Superior_Cerebellar_Peduncle/bedpostX.Superior_Cerebellar_Peduncle.stat.txt ] || [ ! -f $JOBFOLDER/$SUB/dsistudio/Reticular_Tract_R/bedpostX.Reticular_Tract_R.stat.txt ] || [ ! -f $JOBFOLDER/$SUB/dsistudio-tract_voxel_ratio-16/Superior_Cerebellar_Peduncle/bedpostX.Superior_Cerebellar_Peduncle.stat.txt ] || [ ! -f $JOBFOLDER/$SUB/dsistudio-tract_voxel_ratio-16/Reticular_Tract_R/bedpostX.Reticular_Tract_R.stat.txt ];then
                     STAGE=1
-                    for STAGE in `seq 1 8`;do
+                    for STAGE in `seq 1 9`;do
                         if [ $STAGE -eq 1 ];then
                             TIME="28:45:00"
                             NTASKS=1
@@ -89,31 +89,37 @@ for SUB in `ls -d 2*o`;do
                             TMP=2g
                             QUEUE=msismall
                         elif [ $STAGE -eq 2 ];then
+                            TIME="02:15:00"
+                            NTASKS=1
+                            MEM=5g
+                            TMP=5g
+                            QUEUE=v100,k40 #,k40 #a100-4
+                        elif [ $STAGE -eq 3 ];then
                             TIME="29:45:00"
                             NTASKS=$MAXCPUS
                             MEM=24g
                             TMP=5g
                             QUEUE=msismall
-                        elif [ $STAGE -eq 3 ];then
+                        elif [ $STAGE -eq 4 ];then
                             TIME="01:15:00"
                             NTASKS=1
                             MEM=5g
                             TMP=5g
                             QUEUE=v100,k40 #,k40 #a100-4
-                        elif [ $STAGE -eq 4 ];then
+                        elif [ $STAGE -eq 5 ];then
                             TIME="00:10:00"
                             NTASKS=16
                             MEM=8g
                             TMP=5g
                             QUEUE=msismall
-                        elif [ $STAGE -eq 5 ] || [ $STAGE -eq 6 ];then
+                        elif [ $STAGE -eq 6 ] || [ $STAGE -eq 7 ];then
                             TIME="09:55:00"
                             NTASKS=$DSICPUS
                             MEM=4g
                             TMP=5g
                             QUEUE=msismall
-						elif [ $STAGE -eq 7 ] || [ $STAGE -eq 8 ];then
-                            TIME="69:55:00"
+						elif [ $STAGE -eq 8 ] || [ $STAGE -eq 9 ];then
+                            TIME="89:55:00"
                             NTASKS=$DSICPUS
                             MEM=4g
                             TMP=5g
@@ -124,20 +130,20 @@ for SUB in `ls -d 2*o`;do
                         if [ $STAGE -gt 1 ];then
                             echo "#SBATCH --dependency=afterok:$JOBID" >> $PBSFILE.sh
                         fi
-                        if [ $STAGE -eq 3 ];then
+                        if [ $STAGE -eq 2 ] || [ $STAGE -eq 4 ];then
                             echo "#SBATCH --gres=gpu:1" >> $PBSFILE.sh
                             echo "module load cuda/9.1 cuda-sdk/9.1" >> $PBSFILE.sh
                         fi
-                        if [ $STAGE -eq 5 ] || [ $STAGE -eq 6 ] || [ $STAGE -eq 7 ] || [ $STAGE -eq 8 ];then
+                        if [ $STAGE -ge 6 ];then
                             echo "module load singularity" >> $PBSFILE.sh
                         fi
 				        echo "bcp_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER $STAGE $MAXCPUS $DSICPUS > $PBSFILE.stdout" >> $PBSFILE.sh		
 				        chmod 775 $PBSFILE.sh
 				        dt=$(date '+%Y/%m/%d %H:%M:%S');
-				        if	[ $STAGE -le 4 ];then			
+				        if	[ $STAGE -le 5 ];then			
 			                JOBID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //') > /dev/null
 				            echo "${yellow}$dt $SUB: Job ID $JOBID has been submitted for dataset $JOBFOLDER/$SUB${normal}"
-				            if [ $STAGE -eq 2 ];then
+				            if [ $STAGE -eq 3 ];then
 				                tSNROK=$JOBID
 			                fi
 			            else
