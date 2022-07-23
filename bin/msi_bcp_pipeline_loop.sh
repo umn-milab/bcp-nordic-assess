@@ -121,7 +121,7 @@ for SUB in 20181029-ST001-MNBCP439999-v04-2-20mo;do
 						elif [ $STAGE -eq 8 ] || [ $STAGE -eq 9 ];then
                             TIME="89:55:00"
                             NTASKS=$DSICPUS
-                            MEM=4g
+                            MEM=8g
                             TMP=5g
                             QUEUE=msismall
                         fi
