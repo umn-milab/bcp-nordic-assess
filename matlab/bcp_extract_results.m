@@ -1,7 +1,7 @@
 clear all; clc;
 close all;
 data_folder='/home/range1-raid1/labounek/data-on-porto';
-extract_data_filename='extract_data_20220719.mat';
+extract_data_filename='extract_data_20220722.mat';
 project_folder=fullfile(data_folder,'baby-infant');
 table_folder=fullfile(project_folder,'tables');
 save_folder = fullfile(project_folder,'pictures','bcp_paper_export');
@@ -98,6 +98,44 @@ snr_cc_pa_filename = {
     'dmri79-offline_pa_snrdwi_ants_jhu_cc.tsv'
     'dmri79-nordic_pa_snrdwi_ants_jhu_cc.tsv'
     };
+
+tract_list = {
+        'Corticospinal_Tract_L'
+        'Corticospinal_Tract_R'
+        'Superior_Longitudinal_Fasciculus1_L'
+        'Superior_Longitudinal_Fasciculus1_R'
+        'Superior_Longitudinal_Fasciculus2_L'
+        'Superior_Longitudinal_Fasciculus2_R'
+        'Superior_Longitudinal_Fasciculus3_L'
+        'Superior_Longitudinal_Fasciculus3_R'
+        'Corpus_Callosum_Body'
+        'Corpus_Callosum_Forceps_Major'
+        'Corpus_Callosum_Forceps_Minor'
+        };
+tract_keywords = {
+        'Superior_Longitudinal_Fasciculus'
+        'Corticospinal_Tract'
+        'Corpus_Callosum'
+        };
+tract_tractorder = {'slf','cst','cc'};
+
+% tract_cst_L_filename = {
+%         'dmri-6shell_dsistudio_Corticospinal_Tract_L.tsv'
+%         'dmri-6shell-offline_dsistudio_Corticospinal_Tract_L.tsv'
+%         'dmri-6shell-nordic_dsistudio_Corticospinal_Tract_L.tsv'
+%         'dmri79_dsistudio_Corticospinal_Tract_L.tsv'
+%         'dmri79-offline_dsistudio_Corticospinal_Tract_L.tsv'
+%         'dmri79-nordic_dsistudio_Corticospinal_Tract_L.tsv'
+%         };
+% 
+% tract_cst_R_filename = {
+%         'dmri-6shell_dsistudio_Corticospinal_Tract_R.tsv'
+%         'dmri-6shell-offline_dsistudio_Corticospinal_Tract_R.tsv'
+%         'dmri-6shell-nordic_dsistudio_Corticospinal_Tract_R.tsv'
+%         'dmri79_dsistudio_Corticospinal_Tract_R.tsv'
+%         'dmri79-offline_dsistudio_Corticospinal_Tract_R.tsv'
+%         'dmri79-nordic_dsistudio_Corticospinal_Tract_R.tsv'
+%         };
 
 if extract_data == 1
     g = fittype('a-b*exp(-c*x)');
@@ -481,6 +519,8 @@ if extract_data == 1
     data(9,1,:,:) = slf_mean_odi';
     data(9,2,:,:) = cst_prctl_odi';
     data(9,3,:,:) = cc_prctl_odi';
+    data_name = {'MD', 'FA','fsum','AD','RD','d','kappa','ndi','odi'};
+    data_tractorder={'slf','cst','cc'};
     
     for pr = 1:size(protocol_folder,1)     
         [crossfit{1,1,pr}, crossfitS{1,1,pr},crossfitmu{1,1,pr}] = polyfit(age(~isnan(slf_prctl_f2(:,pr))),slf_prctl_f2(~isnan(slf_prctl_f2(:,pr)),pr),fitorder);
@@ -540,6 +580,31 @@ snr_cc.metric = [snr_cc.metric ' (CC)'];
 
 bmin = min(fwhm.bvals);
 bmax = max(fwhm.bvals);
+%% Extract tractography measurements
+for trid = 1:size(tract_list,1)
+        tract(trid,1) = build_tractography_measurements(table_folder,protocol_folder,tract_list{trid,1},protocol_name);
+end
+for trid = 1:size(tract_keywords,1)
+        [tractometry(trid,1), tract_data(:,trid,:,:), tract_data_name] = merge_tractography_measurements(tract,tract_keywords{trid,1});
+end
+tract_data_name_dsi = tract_data_name;
+tract_data_name = correct_tract_data_name(tract_data_name);
+%% yfit on tract_data
+for pr = 1:size(protocol_folder,1)
+        for metr = 1:size(tract_data,1)  
+                for trct = 1:size(tract_data,2)
+                        data_vec = squeeze(tract_data(metr,trct,pr,:));
+                        [rtmp, ptmp] = corrcoef([age data_vec],'Rows','Pairwise');
+                        tract_r_tract(metr,trct,pr) = rtmp(1,2);
+                        tract_p_tract(metr,trct,pr) = ptmp(1,2);
+
+                        [tract_parfit{metr,trct,pr}, tract_parfitS{metr,trct,pr}, tract_parfitmu{metr,trct,pr}] = polyfit(age(~isnan(data_vec)),data_vec(~isnan(data_vec)),fitorder);
+
+                        [tract_yfit(metr,trct,pr,:), tract_yfit_delta(metr,trct,pr,:) ]= polyval(tract_parfit{metr,trct,pr},age_lin,tract_parfitS{metr,trct,pr},tract_parfitmu{metr,trct,pr});
+                        tract_yfit_err(metr,trct,pr) = mean(tract_yfit_delta(metr,trct,pr,:));
+                end
+        end
+end
 %% Results talbe of microstructural measurements
 dmri_id = [2 1 5 4 3 6 7 8 9]; % FA, MD, RD, AD, fsum, d , kappa, NDI and ODI indexes in data variable
 [tbl_dmri, tbl_dmri_p] = build_dmri_table(data,dmri_id,protocol_name,age);
@@ -554,7 +619,10 @@ dmri_id = [2 1 5 4 3 6 7 8 9]; % FA, MD, RD, AD, fsum, d , kappa, NDI and ODI in
 % tbl_slf_sub21 = getsubvalue(21,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
 % tbl_slf_sub31 = getsubvalue(31,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
 
-
+%% Results visualization - figure 20
+h(20).fig=figure(20);
+set(h(20).fig,'Position',[10 50 2530 650])
+draw_cross_correlation_plot(tract_data,tract_data_name_dsi,tract_tractorder,data,data_name,data_tractorder,lnwdth,fntsz,protocol_marker,protocol_order,protocol_name)
 %% Results visualization - figure 1
 slf_xlbl='Fiber orientation dispersion';
 slf_ylbl='Fiber detection rate [%]';
@@ -660,16 +728,101 @@ set(h(8).fig,'Position',[50 50 1500 550])
 draw_kernels(FAx_vec,100*brain_fa_kernel,protocol_marker,[0 0.9],tsnr_label,14,2,'FA','Probability [%]')
 print(fullfile(save_folder,'figure8'), '-dpng', '-r300')
 pause(0.2)
-%% Results visualization - figure 3
+%% Results visualization - figure 9
 h(9).fig=figure(9);
 set(h(9).fig,'Position',[50 50 1800 1400])
 dmri_pos = [7 8 9];
 draw_matrixplot(age,data,age_lin,yfit,dmri_pos,protocol_name,protocol_marker,protocol_order,age_lbl,ylbl,ttle,3,3,[age_min age_max])
 print(fullfile(save_folder,'figure9'), '-dpng', '-r300')
 pause(0.2)
+%% Results visualization - figure 10-19
+measure_pos = [
+        3 1 2
+        4 5 6
+        7 8 9
+        11 10 12
+        15 14 16
+        18 17 19
+        21 22 26
+        24 25 23
+        27 28 30
+        13 20 29
+        ];
+
+tract_ylbl = {'n/a'};
+tract_ylbl = repmat(tract_ylbl,size(tract_data,1),size(tract_data,2));
+tract_ylbl(1:end,1) = tract_data_name';
+
+tract_ttle = {'n/a'};
+tract_ttle = repmat(tract_ttle,size(tract_data,1),size(tract_data,2));
+for ind = [measure_pos(:,1)]'
+        tract_ttle{ind,1} = 'Superior longitudinal fasciculus';
+        tract_ttle{ind,2} = 'Corticospinal tract';
+        tract_ttle{ind,3} = 'Corpus callosum';
+end
+
+for ind = 1:size(measure_pos,1)
+        h(9+ind).fig=figure(9+ind);
+        set(h(9+ind).fig,'Position',[50 50 1800 1400])
+        draw_matrixplot(age,tract_data,age_lin,tract_yfit,measure_pos(ind,:),protocol_name,protocol_marker,protocol_order,age_lbl,tract_ylbl,tract_ttle,3,3,[age_min age_max])
+        print(fullfile(save_folder,['figure' num2str(9+ind)]), '-dpng', '-r300')
+        pause(0.2)
+end
 %%
 disp('Everything done.')
-%%
+%% Internal functions
+function draw_cross_correlation_plot(xdata,xdata_name,xdata_order,ydata,ydata_name,ydata_order,lnwdth,fntsz,clr,draw_order,pname)
+        metric = {'FA','fsum','d','AD','MD','RD','kappa','ndi','odi'};
+        trlabel={'slf','cst','cc'};
+        
+        subpos_vec = [1 2 3 10 11 12 19 20 21 4 5 6 13 14 15 22 23 24 7 8 9 16 17 18 25 26 27];
+        ylabel_vec = {'FA' 'n/a' 'n/a' 'fsum' 'n/a' 'n/a' 'd' 'n/a' 'n/a' 'AD' 'n/a' 'n/a' 'MD' 'n/a' 'n/a' 'RD' 'n/a' 'n/a' 'kappa' 'n/a' 'n/a' 'NDI' 'n/a' 'n/a' 'ODI' 'n/a' 'n/a'};
+        subpos = 1;
+        
+        for vr = 1:size(metric,2)
+                if strcmp(metric{1,vr},'ndi')
+                        xdata_vrpos = strcmp(xdata_name,'ficvf');
+                else
+                        xdata_vrpos = strcmp(xdata_name,metric{1,vr});
+                end
+                ydata_vrpos = strcmp(ydata_name,metric{1,vr});
+                for tr = 1:size(ydata_order,2)
+                        xdata_trpos = strcmp(xdata_order,trlabel{1,tr});
+                        ydata_trpos = strcmp(ydata_order,trlabel{1,tr});
+                        
+                        xmat = squeeze(xdata(xdata_vrpos,xdata_trpos,:,:))';
+                        ymat = squeeze(ydata(ydata_vrpos,ydata_trpos,:,:))';
+                        data_min = min(min([xmat ymat]));
+                        data_max = max(max([xmat ymat]));
+                        
+                        subplot(3,9,subpos_vec(subpos))
+                        plot([data_min data_max],[data_min data_max],'k-.','LineWidth',lnwdth)
+                        hold on
+                        for pr = draw_order
+                                H(pr) = scatter(xmat(:,pr),ymat(:,pr),10,clr{pr,1},'LineWidth',lnwdth);
+                        end
+                        hold off
+%                         if subpos == size(subpos_vec,2)
+%                                 legend(H,pname,'Location','Northwest')
+%                         end
+                        axis([data_min data_max data_min data_max])
+                        grid on
+                        if ~strcmp(ylabel_vec{1,subpos},'n/a')
+                                ylabel(ylabel_vec{1,subpos})
+                        end
+                        if subpos_vec(subpos) == 1 || subpos_vec(subpos) == 4 || subpos_vec(subpos) == 7
+                                title('SLF')
+                        elseif subpos_vec(subpos) == 2 || subpos_vec(subpos) == 5 || subpos_vec(subpos) == 8
+                                title('CST')
+                        elseif subpos_vec(subpos) == 3 || subpos_vec(subpos) == 6 || subpos_vec(subpos) == 9
+                                title('CC')
+                        end
+                        set(gca,'Fontsize',fntsz,'LineWidth',lnwdth)
+                        subpos = subpos + 1;
+                end
+        end
+end
+
 function draw_kernels(xvec,kernels,marker,xlimits,labels,fntsz,lnwdth,xlbl,ylbl)
         x_ax = [xvec(1), xvec, xvec(end:-1:1)];
         for pr = 1:size(kernels,3)
@@ -972,6 +1125,109 @@ function m=nmi_eval(x,y)
     m = nmi(x,y);
 end
 
+function tract = build_tractography_measurements(table_folder,basename,tract_name,protocol)
+        tract.name = tract_name;
+        for ind = 1:size(basename,1)
+                t = tdfread(fullfile(table_folder,[basename{ind,1} '_dsistudio_' tract_name '.tsv']));
+                tract.SUBID(:,ind) = cellstr(t.SUBID);
+                tract.number_of_tracts(:,ind) = t.number_of_tracts;
+                tract.mean_length_mm(:,ind) = t.mean_length_mm;
+                tract.span_mm(:,ind) = t.span_mm;
+                tract.curl(:,ind) = t.curl;
+                tract.elongation(:,ind) = t.elongation;
+                tract.diameter_mm(:,ind) = t.diameter_mm;
+                tract.volume_mm3(:,ind) = t.volume_mm3;
+                tract.trunk_volume_mm3(:,ind) = t.trunk_volume_mm3;
+                tract.branch_volume_mm3(:,ind) = t.branch_volume_mm3;
+                tract.total_surface_area_mm2(:,ind) = t.total_surface_area_mm2;
+                tract.total_radius_of_end_regions_mm(:,ind) = t.total_radius_of_end_regions_mm;
+                tract.total_area_of_end_regions_mm2(:,ind) = t.total_area_of_end_regions_mm2;
+                tract.irregularity(:,ind) = t.irregularity;
+                tract.area_of_end_region_1_mm2(:,ind) = t.area_of_end_region_1_mm2;
+                tract.radius_of_end_region_1_mm(:,ind) = t.radius_of_end_region_1_mm;
+                tract.irregularity_of_end_region_1(:,ind) = t.irregularity_of_end_region_1;
+                tract.area_of_end_region_2_mm2(:,ind) = t.area_of_end_region_2_mm2;
+                tract.radius_of_end_region_2_mm(:,ind) = t.radius_of_end_region_2_mm;
+                tract.irregularity_of_end_region_2(:,ind) = t.irregularity_of_end_region_2;
+                tract.qa(:,ind) = t.qa;
+                tract.FA(:,ind) = t.FA;
+                tract.fsum(:,ind) = t.fsum;
+                tract.AD(:,ind) = t.AD*1000;
+                tract.MD(:,ind) = t.MD*1000;
+                tract.RD(:,ind) = t.RD*1000;
+                tract.d(:,ind) = t.d*1000;
+                tract.kappa(:,ind) = t.kappa;
+                tract.ficvf(:,ind) = t.ficvf;
+                tract.fiso(:,ind) = t.fiso;
+                tract.odi(:,ind) = t.odi;
+                tract.fulldataFA(:,ind) = t.fulldataFA;
+                tract.fulldataAD(:,ind) = t.fulldataAD*1000;
+                tract.fulldataMD(:,ind) = t.fulldataMD*1000;
+                tract.fulldataRD(:,ind) = t.fulldataRD*1000;
+        end
+        tract.protocol = protocol';
+end
+
+function [tractometry, data, data_name] = merge_tractography_measurements(tract,keyword)
+        tractometry.name = keyword;
+        pos = contains({tract.name}',keyword);
+        pos_1st = find(pos==1,1);
+        subid = tract(pos_1st,1).SUBID; tractometry.SUBID = subid;
+        
+        x = size(subid,1); y = size(subid,2); z = sum(pos);
+        
+        vol = [tract(pos,1).volume_mm3];vol = reshape(vol,x,y,z);
+        tractometry.volume_mm3 = sum(vol,3);
+        data(1,1,:,:) = tractometry.volume_mm3';
+        
+        tractometry.number_of_tracts = merge_tract_values([tract(pos,1).number_of_tracts],x,y,z,vol,tractometry.volume_mm3,'sum'); data(2,1,:,:) = tractometry.number_of_tracts';
+        tractometry.mean_length_mm = merge_tract_values([tract(pos,1).mean_length_mm],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(3,1,:,:) = tractometry.mean_length_mm';
+        tractometry.span_mm = merge_tract_values([tract(pos,1).span_mm],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(4,1,:,:) = tractometry.span_mm';
+        tractometry.curl = merge_tract_values([tract(pos,1).curl],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(5,1,:,:) = tractometry.curl';
+        tractometry.elongation = merge_tract_values([tract(pos,1).elongation],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(6,1,:,:) = tractometry.elongation';
+        tractometry.diameter_mm = merge_tract_values([tract(pos,1).diameter_mm],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(7,1,:,:) = tractometry.diameter_mm';
+        tractometry.trunk_volume_mm3 = merge_tract_values([tract(pos,1).trunk_volume_mm3],x,y,z,vol,tractometry.volume_mm3,'sum'); data(8,1,:,:) = tractometry.trunk_volume_mm3';
+        tractometry.branch_volume_mm3 = merge_tract_values([tract(pos,1).branch_volume_mm3],x,y,z,vol,tractometry.volume_mm3,'sum'); data(9,1,:,:) = tractometry.branch_volume_mm3';
+        tractometry.total_surface_area_mm2 = merge_tract_values([tract(pos,1).total_surface_area_mm2],x,y,z,vol,tractometry.volume_mm3,'sum'); data(10,1,:,:) = tractometry.total_surface_area_mm2';
+        tractometry.total_radius_of_end_regions_mm = merge_tract_values([tract(pos,1).total_radius_of_end_regions_mm],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(11,1,:,:) = tractometry.total_radius_of_end_regions_mm';
+        tractometry.total_area_of_end_regions_mm2 = merge_tract_values([tract(pos,1).total_area_of_end_regions_mm2],x,y,z,vol,tractometry.volume_mm3,'sum'); data(12,1,:,:) = tractometry.total_area_of_end_regions_mm2';
+        tractometry.irregularity = merge_tract_values([tract(pos,1).irregularity],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(13,1,:,:) = tractometry.irregularity';
+        tractometry.area_of_end_region_1_mm2 = merge_tract_values([tract(pos,1).area_of_end_region_1_mm2],x,y,z,vol,tractometry.volume_mm3,'sum'); data(14,1,:,:) = tractometry.area_of_end_region_1_mm2';
+        tractometry.radius_of_end_region_1_mm = merge_tract_values([tract(pos,1).radius_of_end_region_1_mm],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(15,1,:,:) = tractometry.radius_of_end_region_1_mm';
+        tractometry.irregularity_of_end_region_1 = merge_tract_values([tract(pos,1).irregularity_of_end_region_1],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(16,1,:,:) = tractometry.irregularity_of_end_region_1';
+        tractometry.area_of_end_region_2_mm2 = merge_tract_values([tract(pos,1).area_of_end_region_2_mm2],x,y,z,vol,tractometry.volume_mm3,'sum'); data(17,1,:,:) = tractometry.area_of_end_region_2_mm2';
+        tractometry.radius_of_end_region_2_mm = merge_tract_values([tract(pos,1).radius_of_end_region_2_mm],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(18,1,:,:) = tractometry.radius_of_end_region_2_mm';
+        tractometry.irregularity_of_end_region_2 = merge_tract_values([tract(pos,1).irregularity_of_end_region_2],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(19,1,:,:) = tractometry.irregularity_of_end_region_2';
+        tractometry.qa = merge_tract_values([tract(pos,1).qa],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(20,1,:,:) = tractometry.qa';
+        tractometry.FA = merge_tract_values([tract(pos,1).FA],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(21,1,:,:) = tractometry.FA';
+        tractometry.fsum = merge_tract_values([tract(pos,1).fsum],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(22,1,:,:) = tractometry.fsum';
+        tractometry.AD = merge_tract_values([tract(pos,1).AD],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(23,1,:,:) = tractometry.AD';
+        tractometry.MD = merge_tract_values([tract(pos,1).MD],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(24,1,:,:) = tractometry.MD';
+        tractometry.RD = merge_tract_values([tract(pos,1).RD],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(25,1,:,:) = tractometry.RD';
+        tractometry.d = merge_tract_values([tract(pos,1).d],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(26,1,:,:) = tractometry.d';
+        tractometry.kappa = merge_tract_values([tract(pos,1).kappa],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(27,1,:,:) = tractometry.kappa';
+        tractometry.ficvf = merge_tract_values([tract(pos,1).ficvf],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(28,1,:,:) = tractometry.ficvf';
+        tractometry.fiso = merge_tract_values([tract(pos,1).fiso],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(29,1,:,:) = tractometry.fiso';
+        tractometry.odi = merge_tract_values([tract(pos,1).odi],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(30,1,:,:) = tractometry.odi';
+        tractometry.fulldataFA = merge_tract_values([tract(pos,1).fulldataFA],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(31,1,:,:) = tractometry.fulldataFA';
+        tractometry.fulldataAD = merge_tract_values([tract(pos,1).fulldataAD],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(32,1,:,:) = tractometry.fulldataAD';
+        tractometry.fulldataMD = merge_tract_values([tract(pos,1).fulldataMD],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(33,1,:,:) = tractometry.fulldataMD';
+        tractometry.fulldataRD = merge_tract_values([tract(pos,1).fulldataRD],x,y,z,vol,tractometry.volume_mm3,'weighted-average'); data(34,1,:,:) = tractometry.fulldataRD';
+        
+        data_name = fieldnames(tractometry)';
+        data_name = data_name(1,3:end);
+        
+        tractometry.protocol = tract(pos_1st,1).protocol;
+end
+
+function measurement = merge_tract_values(tract_values,x,y,z,weight,weight_sum,how_merge)
+        tract_values = reshape(tract_values,x,y,z);
+        if strcmp(how_merge,'weighted-average')
+                tract_values = weight .* tract_values ./ repmat(weight_sum,1,1,z);
+        end
+        measurement = sum(tract_values,3);
+end
+
 function measure = build_measurements(table_folder,filename,label,metric)
     measure.bvals = [0 500 1000 1500 2000 2500 3000];
     for ind = 1:size(filename,1)
@@ -1133,6 +1389,45 @@ function draw_boxplot_legend(lbls,clr,loc)
         H(1,ind) = plot([-2 -2],[-2 -2],'-','Color',clr(ind,:),'LineWidth',10);
     end
     legend(H,lbls,'Location',loc)
+end
+
+function tract_data_name = correct_tract_data_name(tract_data_name)
+        for ind = 1:size(tract_data_name,2)
+                if length(tract_data_name{1,ind})>2
+                        if strcmp(tract_data_name{1,ind}(end-2:end),'mm3')
+                                tract_data_name{1,ind}(end-2:end+3) = '[mm^3]';
+                        elseif strcmp(tract_data_name{1,ind}(end-2:end),'mm2')
+                                tract_data_name{1,ind}(end-2:end+3) = '[mm^2]';
+                        elseif strcmp(tract_data_name{1,ind}(end-1:end),'mm')
+                                        tract_data_name{1,ind}(end-1:end+2) = '[mm]';
+                        end
+                elseif length(tract_data_name{1,ind})>1 
+                        if strcmp(tract_data_name{1,ind}(end-1:end),'mm')
+                                        tract_data_name{1,ind}(end-1:end+2) = '[mm]';
+                        end           
+                end
+                if ~strcmp(tract_data_name{1,ind},'fsum') && ~strcmp(tract_data_name{1,ind},'ficvf') && ~strcmp(tract_data_name{1,ind},'fiso') && ~strcmp(tract_data_name{1,ind},'odi') && ~strcmp(tract_data_name{1,ind},'kappa') && ~strcmp(tract_data_name{1,ind},'d') && ~strcmp(tract_data_name{1,ind},'qa')
+                                tract_data_name{1,ind}(1) = upper(tract_data_name{1,ind}(1));
+                        end
+                if strcmp(tract_data_name{1,ind},'ficvf')
+                        tract_data_name{1,ind} = 'Neurite density index';
+                elseif strcmp(tract_data_name{1,ind},'odi')
+                        tract_data_name{1,ind} = 'Orientation dispersion index';
+                elseif strcmp(tract_data_name{1,ind},'kappa')
+                        tract_data_name{1,ind} = 'NODDI kappa';
+                elseif strcmp(tract_data_name{1,ind},'d')
+                        tract_data_name{1,ind} = [tract_data_name{1,ind} ' [*10^{-9}m^2/s]'];
+                elseif strcmp(tract_data_name{1,ind},'AD')
+                        tract_data_name{1,ind} = 'Axial diffusivity [*10^{-9}m^2/s]';
+                elseif strcmp(tract_data_name{1,ind},'MD')
+                        tract_data_name{1,ind} = 'Mean diffusivity [*10^{-9}m^2/s]';
+                elseif strcmp(tract_data_name{1,ind},'RD')
+                        tract_data_name{1,ind} = 'Radial diffusivity [*10^{-9}m^2/s]';
+                elseif strcmp(tract_data_name{1,ind},'FA')
+                        tract_data_name{1,ind} = 'Fractional anisotropy';
+                end
+                tract_data_name{1,ind}(tract_data_name{1,ind}=='_') = ' ';    
+        end
 end
 
 function tbl = getsubvalue(sbid,roi,sub,protocol_name,mean_f1,mean_f2,mean_f3,...

@@ -50,6 +50,7 @@ create_folders()
 }
 
 for SUB in `ls -d 2*o`;do
+#for SUB in 20180401-ST001-MNBCP981664-v03-1-8mo;do
 #for SUB in 20180725-ST001-MNBCP372377-v03-1-8mo 20180724-ST001-MNBCP477045-v03-1-16mo 20180401-ST001-MNBCP981664-v03-1-8mo 20180408-ST001-MNBCP552990-v04-1-12mo 20180419-ST001-MNBCP372377-v02-1-5mo 20180423-ST001-MNBCP726893-v04-1-11mo 20180502-ST001-MNBCP439083-v02-1-4mo 20180504-ST001-MNBCP601017-v02-2-26mo 20180509-ST001-MNBCP933910-v03-1-15mo 20180510-ST001-MNBCP439999-v02-1-14mo 20180515-ST001-MNBCP629130-2-2-14mo 20180531-ST001-MNBCP470431-v06-1-24mo 20180605-ST001-MNBCP277066-v06-1-24mo 20180625-ST001-MNBCP805063-v06-2-24mo;do 
 	for NRD in 0 1 2;do
 		for PRT in 6shell dmri79;do #  dmri79
@@ -78,9 +79,9 @@ for SUB in `ls -d 2*o`;do
                 create_folders $JOBFOLDER $SUB
                 create_folders $tSNRJOBFOLDER $SUB
                 create_folders $SNRJOBFOLDER $SUB
-                if [ ! -f $JOBFOLDER/$SUB/dsistudio/Superior_Cerebellar_Peduncle/bedpostX.Superior_Cerebellar_Peduncle.stat.txt ] || [ ! -f $JOBFOLDER/$SUB/dsistudio/Reticular_Tract_R/bedpostX.Reticular_Tract_R.stat.txt ];then
+                if [ ! -f $JOBFOLDER/$SUB/dsistudio/Superior_Cerebellar_Peduncle/bedpostX.Superior_Cerebellar_Peduncle.stat.txt ] || [ ! -f $JOBFOLDER/$SUB/dsistudio/Reticular_Tract_R/bedpostX.Reticular_Tract_R.stat.txt ] || [ ! -f $JOBFOLDER/$SUB/dsistudio-tract_voxel_ratio-16/Superior_Cerebellar_Peduncle/bedpostX.Superior_Cerebellar_Peduncle.stat.txt ] || [ ! -f $JOBFOLDER/$SUB/dsistudio-tract_voxel_ratio-16/Reticular_Tract_R/bedpostX.Reticular_Tract_R.stat.txt ];then
                     STAGE=1
-                    for STAGE in `seq 1 6`;do
+                    for STAGE in `seq 1 8`;do
                         if [ $STAGE -eq 1 ];then
                             TIME="28:45:00"
                             NTASKS=1
@@ -111,6 +112,12 @@ for SUB in `ls -d 2*o`;do
                             MEM=4g
                             TMP=5g
                             QUEUE=msismall
+						elif [ $STAGE -eq 7 ] || [ $STAGE -eq 8 ];then
+                            TIME="69:55:00"
+                            NTASKS=$DSICPUS
+                            MEM=4g
+                            TMP=5g
+                            QUEUE=msismall
                         fi
 			            PBSFILE=$JOBFOLDER/$SUB/log-msi/msi_bcp_pipeline_stage$STAGE
 	                    batch_init $PBSFILE $TIME $NTASKS $MEM $TMP $USER
@@ -121,7 +128,7 @@ for SUB in `ls -d 2*o`;do
                             echo "#SBATCH --gres=gpu:1" >> $PBSFILE.sh
                             echo "module load cuda/9.1 cuda-sdk/9.1" >> $PBSFILE.sh
                         fi
-                        if [ $STAGE -eq 5 ] || [ $STAGE -eq 6 ];then
+                        if [ $STAGE -eq 5 ] || [ $STAGE -eq 6 ] || [ $STAGE -eq 7 ] || [ $STAGE -eq 8 ];then
                             echo "module load singularity" >> $PBSFILE.sh
                         fi
 				        echo "bcp_pipeline.sh $NRD $PRT $SUB $PROJECTFOLDER $STAGE $MAXCPUS $DSICPUS > $PBSFILE.stdout" >> $PBSFILE.sh		

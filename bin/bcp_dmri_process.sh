@@ -155,6 +155,10 @@ main()
 		mkdir -p $RESULTFOLDER/dsistudio
 		chmod 770 $RESULTFOLDER/dsistudio
 	fi
+	if [ ! -d $RESULTFOLDER/dsistudio-tract_voxel_ratio-16 ];then
+		mkdir -p $RESULTFOLDER/dsistudio-tract_voxel_ratio-16
+		chmod 770 $RESULTFOLDER/dsistudio-tract_voxel_ratio-16
+	fi
 
     if [ $STAGE -eq 1 ] || [ $STAGE -eq 0 ]; then
 	    if [ ! -f $RESULTFOLDER/b0.nii.gz ];then
@@ -201,6 +205,17 @@ main()
 		    ln -s ../nodif_brain_mask.nii.gz nodif_brain_mask.nii.gz
 		    dt=$(date '+%Y/%m/%d %H:%M:%S');
 		    echo "$dt $SUB: symbolic link of dmri data into dsistudio folder done"
+	    fi
+		if [ ! -L $RESULTFOLDER/dsistudio-tract_voxel_ratio-16/data.nii.gz ]; then
+		    dt=$(date '+%Y/%m/%d %H:%M:%S');
+		    echo "$dt $SUB: symbolic link of dmri data into dsistudio-tract_voxel_ratio-16 folder started"
+		    cd $RESULTFOLDER/dsistudio-tract_voxel_ratio-16
+		    ln -s ../data.nii.gz data.nii.gz
+		    ln -s ../bvals bvals
+		    ln -s ../bvecs bvecs
+		    ln -s ../nodif_brain_mask.nii.gz nodif_brain_mask.nii.gz
+		    dt=$(date '+%Y/%m/%d %H:%M:%S');
+		    echo "$dt $SUB: symbolic link of dmri data into dsistudio-tract_voxel_ratio-16 folder done"
 	    fi
 	    if [ ! -f $RESULTFOLDER/single-shell-1500/data.nii.gz ]; then
 		    if [ ! -d $RESULTFOLDER/single-shell-1500 ];then
@@ -317,23 +332,38 @@ main()
 		    dt=$(date '+%Y/%m/%d %H:%M:%S');
 		    echo "$dt $SUB: export bedpostx results into DSI Studio file format done"
 	    fi
-    elif [ $STAGE -eq 5 ] || [ $STAGE -eq 6 ];then
-        DSITRACTLOGFILE=$RESULTFOLDER/dsistudio/log_tractography_stage$STAGE
-        HDDLIST=/home/shapiroe
-        if [ $STAGE -eq 5 ];then
+		if [ ! -f $RESULTFOLDER/dsistudio-tract_voxel_ratio-16/bedpostX.fib.gz ]; then
+			cp $RESULTFOLDER/dsistudio/bedpostX.fib.gz $RESULTFOLDER/dsistudio-tract_voxel_ratio-16/bedpostX.fib.gz
+		fi
+    elif [ $STAGE -eq 5 ] || [ $STAGE -eq 6 ] || [ $STAGE -eq 7 ] || [ $STAGE -eq 8 ];then
+		if [ $STAGE -eq 5 ] || [ $STAGE -eq 6 ];then # Dose not work for Stage=0
+			DSIFOLDER=dsistudio
+		elif [ $STAGE -eq 7 ] || [ $STAGE -eq 8 ];then
+			DSIFOLDER=dsistudio-tract_voxel_ratio-16
+		fi
+        DSITRACTLOGFILE=$RESULTFOLDER/$DSIFOLDER/log_tractography_stage$STAGE      
+        if [ $STAGE -eq 5 ] || [ $STAGE -eq 7 ];then
             TRACTLIST=Fasciculus,Tract
-        elif [ $STAGE -eq 6 ];then
+        elif [ $STAGE -eq 6 ] || [ $STAGE -eq 8 ];then
             TRACTLIST=Cingulum,Capsule,Radiation,Fornix,Lemniscus,Commissure,Callosum,Cerebellum,Peduncle,Vermis
-        elif [ $STAGE -eq 0 ];then
+		fi
+        if [ $STAGE -eq 0 ];then # Never happens, else everytime
             HDDLIST=/home/porto-raid1,/home/porto-raid2,/home/porto-raid3,/home/porto-raid4,/home/porto-raid5,/home/range1-raid1,/home/range4-raid1
+		else
+			HDDLIST=/home/shapiroe
         fi
-        if [ -f $RESULTFOLDER/dsistudio/bedpostX.fib.gz ]; then
-            if ( [ ! -f $RESULTFOLDER/dsistudio/Reticular_Tract_R/bedpostX.Reticular_Tract_R.stat.txt ] && [ $STAGE -eq 5 ] ) || ( [ ! -f $RESULTFOLDER/dsistudio/Superior_Cerebellar_Peduncle/bedpostX.Superior_Cerebellar_Peduncle.stat.txt ] && [ $STAGE -eq 6 ] ); then
+        if [ -f $RESULTFOLDER/$DSIFOLDER/bedpostX.fib.gz ]; then
+            if ( [ ! -f $RESULTFOLDER/dsistudio/Reticular_Tract_R/bedpostX.Reticular_Tract_R.stat.txt ] && [ $STAGE -eq 5 ] ) || ( [ ! -f $RESULTFOLDER/dsistudio/Superior_Cerebellar_Peduncle/bedpostX.Superior_Cerebellar_Peduncle.stat.txt ] && [ $STAGE -eq 6 ] ) || ( [ ! -f $RESULTFOLDER/dsistudio-tract_voxel_ratio-16/Reticular_Tract_R/bedpostX.Reticular_Tract_R.stat.txt ] && [ $STAGE -eq 7 ] ) || ( [ ! -f $RESULTFOLDER/dsistudio-tract_voxel_ratio-16/Superior_Cerebellar_Peduncle/bedpostX.Superior_Cerebellar_Peduncle.stat.txt ] && [ $STAGE -eq 8 ] ); then
                 dt=$(date '+%Y/%m/%d %H:%M:%S');
 			    echo "$dt $SUB: tractography in DSI Studio started"
 			    echo "$dt $SUB: tractography in DSI Studio started" > $DSITRACTLOGFILE.txt
-			    cd $RESULTFOLDER/dsistudio
-			    singularity exec -B /etc/machine-id -B /var,/run -B $HDDLIST $DSISTUDIOPATH/dsistudio_latest.sif dsi_studio --action=atk --source=bedpostX.fib.gz --track_id=$TRACTLIST --length_ratio=0.60 --tolerance=16 --track_voxel_ratio=4.0 --tip=16 --interpolation=0 --export_stat=1 --export_trk=1 --overwrite=0 --default_mask=0 --thread_count=$DSICPUS >> $DSITRACTLOGFILE.txt
+			    cd $RESULTFOLDER/$DSIFOLDER
+				if [ $STAGE -eq 5 ] || [ $STAGE -eq 6 ];then
+			    	singularity exec -B /etc/machine-id -B /var,/run -B $HDDLIST $DSISTUDIOPATH/dsistudio_latest.sif dsi_studio --action=atk --source=bedpostX.fib.gz --track_id=$TRACTLIST --length_ratio=0.60 --tolerance=16 --track_voxel_ratio=4.0 --tip=16 --export_stat=1 --export_trk=1 --overwrite=0 --default_mask=0 --thread_count=$DSICPUS >> $DSITRACTLOGFILE.txt
+				elif [ $STAGE -eq 7 ] || [ $STAGE -eq 8 ];then
+				    singularity exec -B /etc/machine-id -B /var,/run -B $HDDLIST $DSISTUDIOPATH/dsistudio_latest.sif dsi_studio --action=atk --source=bedpostX.fib.gz --track_id=$TRACTLIST --length_ratio=0.60 --tolerance=16 --track_voxel_ratio=16.0 --tip=16 --export_stat=1 --export_trk=1 --overwrite=0 --default_mask=0 --thread_count=$DSICPUS >> $DSITRACTLOGFILE.txt
+					#singularity exec -B /etc/machine-id -B /var,/run -B $HDDLIST $DSISTUDIOPATH/dsistudio_latest.sif dsi_studio --action=trk --source=bedpostX.fib.gz --track_id=$TRACTLIST --fiber_count=200000 --min_length=30 --max_length=250 --method=1 --initial_dir=1 --tip_iteration=16 --smoothing=0 --interpolation=0 --export_stat=1 --export_trk=1 --export_tdi=1 --overwrite=0 --default_mask=0 --thread_count=$DSICPUS >> $DSITRACTLOGFILE.txt
+				fi
 			    dt=$(date '+%Y/%m/%d %H:%M:%S');
 			    echo "$dt $SUB: tractography in DSI Studio done"
 			    echo "$dt $SUB: tractography in DSI Studio done" >> $DSITRACTLOGFILE.txt
@@ -468,7 +498,7 @@ eddy_function()
 	echo "${yellow}$(date +%x_%T): Starting eddy on data in $DATA folder!${normal}"
 	cd $DATA
 	EDDYCMD="eddy_openmp"
-	${EDDYCMD} --imain=eddy_input.nii.gz --mask=b0_topup_mean_brain_mask.nii.gz --index=index.txt --acqp=acq_file.txt --bvecs=eddy_input.bvec --bvals=eddy_input.bval --topup=topup --out=eddy -v --data_is_shelled > eddy_stdout.txt
+	${EDDYCMD} --imain=eddy_input.nii.gz --mask=b0_topup_mean_brain_mask.nii.gz --index=index.txt --acqp=acq_file.txt --bvecs=eddy_input.bvec --bvals=eddy_input.bval --topup=topup --out=eddy -v --data_is_shelled  > eddy_stdout.txt # --repol
 	echo "${yellow}$(date +%x_%T): eddy on data in $DATA folder is done.${normal}"
 }
 #-----------------------------------------------------------------------------------------------------------
