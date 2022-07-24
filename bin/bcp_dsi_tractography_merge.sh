@@ -83,5 +83,5 @@ for TRACT in Corticospinal_Tract_L Corticospinal_Tract_R Superior_Longitudinal_F
 		    done
 	    done
     done
-	echo "Merge of tractography results for $TRACT is done."
+	echo "Merge of tractography results is done for $TRACT and track2voxel ratio $TRACKVOXELRATIO."
 done
