@@ -9,6 +9,7 @@ extract_data_file = fullfile(project_folder,'results',extract_data_filename);
 extract_data = 0;
 export_images = 1;
 pthr=0.05;
+tract_voxel_ratio=16; % DSI Studio --atk input parameter
 fntsz=14;
 lnwdth=2;
 clr_grey = [1 1 1]*0.4;
@@ -582,7 +583,7 @@ bmin = min(fwhm.bvals);
 bmax = max(fwhm.bvals);
 %% Extract tractography measurements
 for trid = 1:size(tract_list,1)
-        tract(trid,1) = build_tractography_measurements(table_folder,protocol_folder,tract_list{trid,1},protocol_name);
+        tract(trid,1) = build_tractography_measurements(table_folder,protocol_folder,tract_list{trid,1},protocol_name,tract_voxel_ratio);
 end
 for trid = 1:size(tract_keywords,1)
         [tractometry(trid,1), tract_data(:,trid,:,:), tract_data_name] = merge_tractography_measurements(tract,tract_keywords{trid,1});
@@ -619,10 +620,6 @@ dmri_id = [2 1 5 4 3 6 7 8 9]; % FA, MD, RD, AD, fsum, d , kappa, NDI and ODI in
 % tbl_slf_sub21 = getsubvalue(21,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
 % tbl_slf_sub31 = getsubvalue(31,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
 
-%% Results visualization - figure 20
-h(20).fig=figure(20);
-set(h(20).fig,'Position',[10 50 2530 650])
-draw_cross_correlation_plot(tract_data,tract_data_name_dsi,tract_tractorder,data,data_name,data_tractorder,lnwdth,fntsz,protocol_marker,protocol_order,protocol_name)
 %% Results visualization - figure 1
 slf_xlbl='Fiber orientation dispersion';
 slf_ylbl='Fiber detection rate [%]';
@@ -741,8 +738,8 @@ measure_pos = [
         4 5 6
         7 8 9
         11 10 12
-        15 14 16
-        18 17 19
+%         15 14 16
+%         18 17 19
         21 22 26
         24 25 23
         27 28 30
@@ -768,6 +765,13 @@ for ind = 1:size(measure_pos,1)
         print(fullfile(save_folder,['figure' num2str(9+ind)]), '-dpng', '-r300')
         pause(0.2)
 end
+fig_ind = 9+ind;
+%% Results visualization - figure 20
+h(fig_ind+1).fig=figure(fig_ind+1);
+set(h(fig_ind+1).fig,'Position',[10 50 2530 650])
+draw_cross_correlation_plot(tract_data,tract_data_name_dsi,tract_tractorder,data,data_name,data_tractorder,lnwdth,fntsz,protocol_marker,protocol_order,protocol_name)
+print(fullfile(save_folder,['figure' num2str(fig_ind+1)]), '-dpng', '-r300')
+pause(0.2)
 %%
 disp('Everything done.')
 %% Internal functions
@@ -1125,10 +1129,15 @@ function m=nmi_eval(x,y)
     m = nmi(x,y);
 end
 
-function tract = build_tractography_measurements(table_folder,basename,tract_name,protocol)
+function tract = build_tractography_measurements(table_folder,basename,tract_name,protocol,tract_voxel_ratio)
         tract.name = tract_name;
+        if tract_voxel_ratio == 4
+                dsi_basename = 'dsistudio';
+        else
+                dsi_basename = ['dsistudio-tract_voxel_ratio-' num2str(tract_voxel_ratio)];
+        end
         for ind = 1:size(basename,1)
-                t = tdfread(fullfile(table_folder,[basename{ind,1} '_dsistudio_' tract_name '.tsv']));
+                t = tdfread(fullfile(table_folder,[basename{ind,1} '_' dsi_basename '_' tract_name '.tsv']));
                 tract.SUBID(:,ind) = cellstr(t.SUBID);
                 tract.number_of_tracts(:,ind) = t.number_of_tracts;
                 tract.mean_length_mm(:,ind) = t.mean_length_mm;
