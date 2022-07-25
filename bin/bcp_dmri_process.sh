@@ -49,11 +49,6 @@ run_matlab()
 
 main()
 {
-    if [[ "$PROTOCOL" == *"dmri79"* ]]; then
-        MB=4
-    else
-        MB=5
-    fi
 	if [ $PROTOCOL == "dmri79-nordic" ];then
 		if [ -f $PREPROCFOLDER/B_NORDIC_2*DWIdir79AP*.nii.gz ];then
 			DMRI_AP=$PREPROCFOLDER/B_NORDIC_2*DWIdir79AP*.nii.gz
@@ -194,7 +189,7 @@ main()
 		        export LD_LIBRARY_PATH=/opt/local/cuda-9.1/lib64:$LD_LIBRARY_PATH
 		        export PATH=/opt/local/cuda-9.1/lib64:/opt/local/cuda-9.1/bin:$PATH
 		    fi
-		    eddy_function $RESULTFOLDER	$MB # Call function for eddy
+		    eddy_function $RESULTFOLDER # Call function for eddy
 	    else
 		    echo "${green}$(date +%x_%T): eddy on data in $RESULTFOLDER folder has been done before.${normal}"
 	    fi
@@ -522,12 +517,11 @@ topup_function()
 eddy_function()
 {
 	DATA=$1
-	MBFACTOR=$2
 	echo "${yellow}$(date +%x_%T): Starting eddy on data in $DATA folder!${normal}"
 	cd $DATA
 	#EDDYCMD="eddy_openmp"
 	EDDYCMD="eddy_cuda9.1"
-	${EDDYCMD} --imain=eddy_input.nii.gz --mask=b0_topup_mean_brain_mask.nii.gz --index=index.txt --acqp=acq_file.txt --bvecs=eddy_input.bvec --bvals=eddy_input.bval --topup=topup --out=eddy --json=eddy_input_ap.json -v --data_is_shelled --repol --ol_type=both --fwhm=10,6,0,0,0,0 --mporder=6 --s2v_niter=6 --niter=6 --mb=$MBFACTOR > eddy_stdout.txt 
+	${EDDYCMD} --imain=eddy_input.nii.gz --mask=b0_topup_mean_brain_mask.nii.gz --index=index.txt --acqp=acq_file.txt --bvecs=eddy_input.bvec --bvals=eddy_input.bval --topup=topup --out=eddy --json=eddy_input_ap.json -v --data_is_shelled --repol --ol_type=both --fwhm=10,6,0,0,0,0 --mporder=6 --s2v_niter=6 --niter=6 > eddy_stdout.txt 
 	echo "${yellow}$(date +%x_%T): eddy on data in $DATA folder is done.${normal}"
 }
 #-----------------------------------------------------------------------------------------------------------
