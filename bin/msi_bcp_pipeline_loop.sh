@@ -27,7 +27,7 @@ batch_init()
     echo "#SBATCH --mem=$4" >> $PBSFILE.sh
     echo "#SBATCH --tmp=$5" >> $PBSFILE.sh
     #echo "#SBATCH -p small" >> $PBSFILE.sh
-    echo "#SBATCH --mail-type=ALL" >> $PBSFILE.sh
+    echo "#SBATCH --mail-type=FAIL" >> $PBSFILE.sh
     echo "#SBATCH --mail-user=$6@umn.edu" >> $PBSFILE.sh
 }
 
