@@ -2,6 +2,14 @@
 
 DATAFOLDER=$1
 
+TRACKVOXELRATIO=$2
+
+if [ $TRACKVOXELRATIO -eq 4 ];then
+    DSIBASENAME=dsistudio
+else
+    DSIBASENAME=dsistudio-tract_voxel_ratio-$TRACKVOXELRATIO
+fi
+
 NIIFOLDER=$DATAFOLDER/nii
 RESULTFOLDER=$DATAFOLDER/results
 TABLEFOLDER=$DATAFOLDER/tables
@@ -10,7 +18,7 @@ cd $NIIFOLDER
 
 for TRACT in Corticospinal_Tract_L Corticospinal_Tract_R Superior_Longitudinal_Fasciculus1_L Superior_Longitudinal_Fasciculus2_L Superior_Longitudinal_Fasciculus3_L Superior_Longitudinal_Fasciculus1_R Superior_Longitudinal_Fasciculus2_R Superior_Longitudinal_Fasciculus3_R Corpus_Callosum_Body Corpus_Callosum_Forceps_Major Corpus_Callosum_Forceps_Minor Corpus_Callosum_Tapetum; do
     for BASENAME in dmri79 dmri79-offline dmri79-nordic dmri-6shell dmri-6shell-offline dmri-6shell-nordic; do
-        echo -e "SUBID\tnumber_of_tracts\tmean_length_mm\tspan_mm\tcurl\telongation\tdiameter_mm\tvolume_mm3\ttrunk_volume_mm3\tbranch_volume_mm3\ttotal_surface_area_mm2\ttotal_radius_of_end_regions_mm\ttotal_area_of_end_regions_mm2\tirregularity\tarea_of_end_region_1_mm2\tradius_of_end_region_1_mm\tirregularity_of_end_region_1\tarea_of_end_region_2_mm2\tradius_of_end_region_2_mm\tirregularity_of_end_region_2\tqa\tFA\tfsum\tAD\tMD\tRD\td\tkappa\tficvf\tfiso\todi\tf1dispersion\tf2dispersion\tf3dispersion\tfulldataFA\tfulldataAD\tfulldataMD\tfulldataRD" > $TABLEFOLDER/${BASENAME}_dsistudio_${TRACT}.tsv
+        echo -e "SUBID\tnumber_of_tracts\tmean_length_mm\tspan_mm\tcurl\telongation\tdiameter_mm\tvolume_mm3\ttrunk_volume_mm3\tbranch_volume_mm3\ttotal_surface_area_mm2\ttotal_radius_of_end_regions_mm\ttotal_area_of_end_regions_mm2\tirregularity\tarea_of_end_region_1_mm2\tradius_of_end_region_1_mm\tirregularity_of_end_region_1\tarea_of_end_region_2_mm2\tradius_of_end_region_2_mm\tirregularity_of_end_region_2\tqa\tFA\tfsum\tAD\tMD\tRD\td\tkappa\tficvf\tfiso\todi\tf1dispersion\tf2dispersion\tf3dispersion\tfulldataFA\tfulldataAD\tfulldataMD\tfulldataRD" > $TABLEFOLDER/${BASENAME}_${DSIBASENAME}_${TRACT}.tsv
     done  
     for SUB in `ls -d 20*mo`; do
 	    for PRCTL in 6shell dmri79; do
@@ -28,7 +36,7 @@ for TRACT in Corticospinal_Tract_L Corticospinal_Tract_R Superior_Longitudinal_F
 			    elif [ $donordic -eq 2 ] && [ $PRCTL == "dmri79" ];then
 				    folder="$PRCTL-offline"
 			    fi
-			    TRACTFILE=$RESULTFOLDER/$folder/$SUB/dsistudio/${TRACT}/bedpostX.${TRACT}
+			    TRACTFILE=$RESULTFOLDER/$folder/$SUB/$DSIBASENAME/${TRACT}/bedpostX.${TRACT}
 			    if [ -f $TRACTFILE.stat.txt ]; then
 			        NTRACT=$(cat $TRACTFILE.stat.txt | grep "^number of tracts" | cut -d$'\t' -f2)
 			        MLENGTH=$(cat $TRACTFILE.stat.txt | grep "^mean length(mm)" | cut -d$'\t' -f2)
@@ -68,12 +76,12 @@ for TRACT in Corticospinal_Tract_L Corticospinal_Tract_R Superior_Longitudinal_F
 			        fulldataMD=$(cat $TRACTFILE.stat.txt | grep "^fulldataMD" | cut -d$'\t' -f2)
 			        fulldataRD=$(cat $TRACTFILE.stat.txt | grep "^fulldataRD" | cut -d$'\t' -f2)
 			        
-			        echo -e "$SUB\t$NTRACT\t$MLENGTH\t$SPAN\t$CURL\t$ELONGATION\t$DIAMETER\t$VOLUME\t$TRUNKVOLUME\t$BRANCHVOLUME\t$SURFACE\t$ENDRADIUS\t$ENDSURFACE\t$IRREGULARITY\t$ENDSURFACE1\t$ENDRADIUS1\t$ENDIRREGULARITY1\t$ENDSURFACE2\t$ENDRADIUS2\t$ENDIRREGULARITY2\t$QA\t$FA\t$FSUM\t$AD\t$MD\t$RD\t$D\t$KAPPA\t$FICVF\t$FISO\t$ODI\t$F1DISPERSION\t$F2DISPERSION\t$F3DISPERSION\t$fulldataFA\t$fulldataAD\t$fulldataMD\t$fulldataRD" >> $TABLEFOLDER/${folder}_dsistudio_${TRACT}.tsv
+			        echo -e "$SUB\t$NTRACT\t$MLENGTH\t$SPAN\t$CURL\t$ELONGATION\t$DIAMETER\t$VOLUME\t$TRUNKVOLUME\t$BRANCHVOLUME\t$SURFACE\t$ENDRADIUS\t$ENDSURFACE\t$IRREGULARITY\t$ENDSURFACE1\t$ENDRADIUS1\t$ENDIRREGULARITY1\t$ENDSURFACE2\t$ENDRADIUS2\t$ENDIRREGULARITY2\t$QA\t$FA\t$FSUM\t$AD\t$MD\t$RD\t$D\t$KAPPA\t$FICVF\t$FISO\t$ODI\t$F1DISPERSION\t$F2DISPERSION\t$F3DISPERSION\t$fulldataFA\t$fulldataAD\t$fulldataMD\t$fulldataRD" >> $TABLEFOLDER/${folder}_${DSIBASENAME}_${TRACT}.tsv
 			    else
-			        echo -e "$SUB\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN" >> $TABLEFOLDER/${folder}_dsistudio_${TRACT}.tsv
+			        echo -e "$SUB\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN\tNaN" >> $TABLEFOLDER/${folder}_${DSIBASENAME}_${TRACT}.tsv
 			    fi
 		    done
 	    done
     done
-	echo "Merge of tractography results for $TRACT is done."
+	echo "Merge of tractography results is done for $TRACT and track2voxel ratio $TRACKVOXELRATIO."
 done

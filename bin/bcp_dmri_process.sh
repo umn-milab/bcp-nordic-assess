@@ -65,6 +65,8 @@ main()
 		BVAL_PA=$NIIFOLDER/2*DWIdir79PA*.bval
 		BVEC_AP=$NIIFOLDER/2*DWIdir79AP*.bvec
 		BVEC_PA=$NIIFOLDER/2*DWIdir79PA*.bvec
+		JSON_AP=$NIIFOLDER/2*DWIdir79AP*.json
+		JSON_PA=$NIIFOLDER/2*DWIdir79PA*.json
 	elif [ $PROTOCOL == "dmri-6shell-nordic" ];then
 		if [ -f $PREPROCFOLDER/B_NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz ];then
 			DMRI_AP=$PREPROCFOLDER/B_NORDIC_2*DWIAPbHCPpilotoption16shell*.nii.gz
@@ -81,6 +83,8 @@ main()
 		BVAL_PA=$NIIFOLDER/2*DWIPAbHCPpilotoption16shell*.bval
 		BVEC_AP=$NIIFOLDER/2*DWIAPbHCPpilotoption16shell*.bvec
 		BVEC_PA=$NIIFOLDER/2*DWIPAbHCPpilotoption16shell*.bvec
+		JSON_AP=$NIIFOLDER/2*DWIAPbHCPpilotoption16shell*.json
+		JSON_PA=$NIIFOLDER/2*DWIPAbHCPpilotoption16shell*.json
 	elif [ $PROTOCOL == "dmri79-offline" ];then
 		if [ -f $PREPROCFOLDER/A_offline_2*DWIdir79AP*.nii.gz ];then
 			DMRI_AP=$PREPROCFOLDER/A_offline_2*DWIdir79AP*.nii.gz
@@ -94,6 +98,8 @@ main()
 		BVAL_PA=$NIIFOLDER/2*DWIdir79PA*.bval
 		BVEC_AP=$NIIFOLDER/2*DWIdir79AP*.bvec
 		BVEC_PA=$NIIFOLDER/2*DWIdir79PA*.bvec
+		JSON_AP=$NIIFOLDER/2*DWIdir79AP*.json
+		JSON_PA=$NIIFOLDER/2*DWIdir79PA*.json
 	elif [ $PROTOCOL == "dmri-6shell-offline" ];then
 		if [ -f $PREPROCFOLDER/A_offline_2*DWIAPbHCPpilotoption16shell*.nii.gz ];then
 			DMRI_AP=$PREPROCFOLDER/A_offline_2*DWIAPbHCPpilotoption16shell*.nii.gz
@@ -107,6 +113,8 @@ main()
 		BVAL_PA=$NIIFOLDER/2*DWIPAbHCPpilotoption16shell*.bval
 		BVEC_AP=$NIIFOLDER/2*DWIAPbHCPpilotoption16shell*.bvec
 		BVEC_PA=$NIIFOLDER/2*DWIPAbHCPpilotoption16shell*.bvec
+		JSON_AP=$NIIFOLDER/2*DWIAPbHCPpilotoption16shell*.json
+		JSON_PA=$NIIFOLDER/2*DWIPAbHCPpilotoption16shell*.json
 	elif [ $PROTOCOL == "dmri79" ];then
 		if [ -f $NIIFOLDER/2*DWIdir79AP*_flip.nii.gz ];then
 			DMRI_AP=$NIIFOLDER/2*DWIdir79AP*_flip.nii.gz
@@ -120,6 +128,8 @@ main()
 		BVAL_PA=$NIIFOLDER/2*DWIdir79PA*.bval
 		BVEC_AP=$NIIFOLDER/2*DWIdir79AP*.bvec
 		BVEC_PA=$NIIFOLDER/2*DWIdir79PA*.bvec
+		JSON_AP=$NIIFOLDER/2*DWIdir79AP*.json
+		JSON_PA=$NIIFOLDER/2*DWIdir79PA*.json
 	elif [ $PROTOCOL == "dmri-6shell" ];then
 		if [ -f $NIIFOLDER/2*DWIAPbHCPpilotoption16shell*_flip.nii.gz ];then
 			DMRI_AP=$NIIFOLDER/2*DWIAPbHCPpilotoption16shell*_flip.nii.gz
@@ -133,6 +143,8 @@ main()
 		BVAL_PA=$NIIFOLDER/2*DWIPAbHCPpilotoption16shell*.bval
 		BVEC_AP=$NIIFOLDER/2*DWIAPbHCPpilotoption16shell*.bvec
 		BVEC_PA=$NIIFOLDER/2*DWIPAbHCPpilotoption16shell*.bvec
+		JSON_AP=$NIIFOLDER/2*DWIAPbHCPpilotoption16shell*.json
+		JSON_PA=$NIIFOLDER/2*DWIPAbHCPpilotoption16shell*.json
 	fi
 
 	if [ ! -d $RESULTFOLDER ];then
@@ -162,7 +174,7 @@ main()
 
     if [ $STAGE -eq 1 ] || [ $STAGE -eq 0 ]; then
 	    if [ ! -f $RESULTFOLDER/b0.nii.gz ];then
-		    diff_prep $DMRI_AP $DMRI_PA $READOUT $RESULTFOLDER $BVAL_AP $BVAL_PA $BVEC_AP $BVEC_PA	$PROTOCOL # Call diff_preop function
+		    diff_prep $DMRI_AP $DMRI_PA $READOUT $RESULTFOLDER $BVAL_AP $BVAL_PA $BVEC_AP $BVEC_PA	$PROTOCOL $JSON_AP $JSON_PA # Call diff_preop function
 	    else
 		    echo "${green}$(date +%x_%T): Preprocessing of diffusion data in $RESULTFOLDER folder has been done before.${normal}"
 	    fi
@@ -173,16 +185,21 @@ main()
 	    fi
     elif [ $STAGE -eq 2 ] || [ $STAGE -eq 0 ];then
 	    if [ ! -f $RESULTFOLDER/eddy.nii.gz ]; then
-		    eddy_function $RESULTFOLDER	# Call function for eddy
+	        if [ $STAGE -eq 0 ];then
+		        export LD_LIBRARY_PATH=/opt/local/cuda-9.1/lib64:$LD_LIBRARY_PATH
+		        export PATH=/opt/local/cuda-9.1/lib64:/opt/local/cuda-9.1/bin:$PATH
+		    fi
+		    eddy_function $RESULTFOLDER # Call function for eddy
 	    else
 		    echo "${green}$(date +%x_%T): eddy on data in $RESULTFOLDER folder has been done before.${normal}"
 	    fi
-	    if [ -f $MODFILEFOLDER/eddy.nii.gz ];then
-		    echo "Manually modified eddy files have been copied."
-		    cp $MODFILEFOLDER/eddy.nii.gz $RESULTFOLDER/eddy.nii.gz
-		    cp $MODFILEFOLDER/eddy_input.bval $RESULTFOLDER/eddy_input.bval
-		    cp $MODFILEFOLDER/eddy.eddy_rotated_bvecs $RESULTFOLDER/eddy.eddy_rotated_bvecs
-	    fi
+	    #if [ -f $MODFILEFOLDER/eddy.nii.gz ];then
+		#    echo "Manually modified eddy files have been copied."
+		#    cp $MODFILEFOLDER/eddy.nii.gz $RESULTFOLDER/eddy.nii.gz
+		#    cp $MODFILEFOLDER/eddy_input.bval $RESULTFOLDER/eddy_input.bval
+		#    cp $MODFILEFOLDER/eddy.eddy_rotated_bvecs $RESULTFOLDER/eddy.eddy_rotated_bvecs
+	    #fi
+    elif [ $STAGE -eq 3 ] || [ $STAGE -eq 0 ];then
 	    if [ ! -f $RESULTFOLDER/dti_FA.nii.gz ]; then
 		    dtifit_function $RESULTFOLDER		# Call function for dtifit
 	    else
@@ -305,7 +322,7 @@ main()
 		    dt=$(date '+%Y/%m/%d %H:%M:%S');
 		    echo "$dt $SUB: JHU-FA to diff registration done"
         fi
-    elif [ $STAGE -eq 3 ] || [ $STAGE -eq 0 ];then
+    elif [ $STAGE -eq 4 ] || [ $STAGE -eq 0 ];then
 	    if [ $STAGE -eq 0 ] && [ $HOSTNAME != "atlas11.cmrr.umn.edu" ] && [ $HOSTNAME != "porto.cmrr.umn.edu" ];then
 		    echo "$dt $SUB: terminated prior to bedpostx due to non-working CUDA"
 		    exit
@@ -321,7 +338,7 @@ main()
 		    dt=$(date '+%Y/%m/%d %H:%M:%S');
 		    echo "$dt $SUB: bedpostx_gpu done"
 	    fi
-    elif [ $STAGE -eq 4 ] || [ $STAGE -eq 0 ];then
+    elif [ $STAGE -eq 5 ] || [ $STAGE -eq 0 ];then
 	    #SESSNAME=$(echo $SUB | awk -F'/' '{print $2}')
 	    if [ ! -f $RESULTFOLDER/dsistudio/bedpostX.fib.gz ]; then
 		    dt=$(date '+%Y/%m/%d %H:%M:%S');
@@ -335,16 +352,16 @@ main()
 		if [ ! -f $RESULTFOLDER/dsistudio-tract_voxel_ratio-16/bedpostX.fib.gz ]; then
 			cp $RESULTFOLDER/dsistudio/bedpostX.fib.gz $RESULTFOLDER/dsistudio-tract_voxel_ratio-16/bedpostX.fib.gz
 		fi
-    elif [ $STAGE -eq 5 ] || [ $STAGE -eq 6 ] || [ $STAGE -eq 7 ] || [ $STAGE -eq 8 ];then
-		if [ $STAGE -eq 5 ] || [ $STAGE -eq 6 ];then # Dose not work for Stage=0
+    elif [ $STAGE -eq 6 ] || [ $STAGE -eq 7 ] || [ $STAGE -eq 8 ] || [ $STAGE -eq 9 ];then
+		if [ $STAGE -eq 6 ] || [ $STAGE -eq 7 ];then # Dose not work for Stage=0
 			DSIFOLDER=dsistudio
-		elif [ $STAGE -eq 7 ] || [ $STAGE -eq 8 ];then
+		elif [ $STAGE -eq 8 ] || [ $STAGE -eq 9 ];then
 			DSIFOLDER=dsistudio-tract_voxel_ratio-16
 		fi
         DSITRACTLOGFILE=$RESULTFOLDER/$DSIFOLDER/log_tractography_stage$STAGE      
-        if [ $STAGE -eq 5 ] || [ $STAGE -eq 7 ];then
+        if [ $STAGE -eq 6 ] || [ $STAGE -eq 8 ];then
             TRACTLIST=Fasciculus,Tract
-        elif [ $STAGE -eq 6 ] || [ $STAGE -eq 8 ];then
+        elif [ $STAGE -eq 7 ] || [ $STAGE -eq 9 ];then
             TRACTLIST=Cingulum,Capsule,Radiation,Fornix,Lemniscus,Commissure,Callosum,Cerebellum,Peduncle,Vermis
 		fi
         if [ $STAGE -eq 0 ];then # Never happens, else everytime
@@ -353,14 +370,14 @@ main()
 			HDDLIST=/home/shapiroe
         fi
         if [ -f $RESULTFOLDER/$DSIFOLDER/bedpostX.fib.gz ]; then
-            if ( [ ! -f $RESULTFOLDER/dsistudio/Reticular_Tract_R/bedpostX.Reticular_Tract_R.stat.txt ] && [ $STAGE -eq 5 ] ) || ( [ ! -f $RESULTFOLDER/dsistudio/Superior_Cerebellar_Peduncle/bedpostX.Superior_Cerebellar_Peduncle.stat.txt ] && [ $STAGE -eq 6 ] ) || ( [ ! -f $RESULTFOLDER/dsistudio-tract_voxel_ratio-16/Reticular_Tract_R/bedpostX.Reticular_Tract_R.stat.txt ] && [ $STAGE -eq 7 ] ) || ( [ ! -f $RESULTFOLDER/dsistudio-tract_voxel_ratio-16/Superior_Cerebellar_Peduncle/bedpostX.Superior_Cerebellar_Peduncle.stat.txt ] && [ $STAGE -eq 8 ] ); then
+            if ( [ ! -f $RESULTFOLDER/dsistudio/Reticular_Tract_R/bedpostX.Reticular_Tract_R.stat.txt ] && [ $STAGE -eq 6 ] ) || ( [ ! -f $RESULTFOLDER/dsistudio/Superior_Cerebellar_Peduncle/bedpostX.Superior_Cerebellar_Peduncle.stat.txt ] && [ $STAGE -eq 7 ] ) || ( [ ! -f $RESULTFOLDER/dsistudio-tract_voxel_ratio-16/Reticular_Tract_R/bedpostX.Reticular_Tract_R.stat.txt ] && [ $STAGE -eq 8 ] ) || ( [ ! -f $RESULTFOLDER/dsistudio-tract_voxel_ratio-16/Superior_Cerebellar_Peduncle/bedpostX.Superior_Cerebellar_Peduncle.stat.txt ] && [ $STAGE -eq 9 ] ); then
                 dt=$(date '+%Y/%m/%d %H:%M:%S');
 			    echo "$dt $SUB: tractography in DSI Studio started"
 			    echo "$dt $SUB: tractography in DSI Studio started" > $DSITRACTLOGFILE.txt
 			    cd $RESULTFOLDER/$DSIFOLDER
-				if [ $STAGE -eq 5 ] || [ $STAGE -eq 6 ];then
+				if [ $STAGE -eq 6 ] || [ $STAGE -eq 7 ];then
 			    	singularity exec -B /etc/machine-id -B /var,/run -B $HDDLIST $DSISTUDIOPATH/dsistudio_latest.sif dsi_studio --action=atk --source=bedpostX.fib.gz --track_id=$TRACTLIST --length_ratio=0.60 --tolerance=16 --track_voxel_ratio=4.0 --tip=16 --export_stat=1 --export_trk=1 --overwrite=0 --default_mask=0 --thread_count=$DSICPUS >> $DSITRACTLOGFILE.txt
-				elif [ $STAGE -eq 7 ] || [ $STAGE -eq 8 ];then
+				elif [ $STAGE -eq 8 ] || [ $STAGE -eq 9 ];then
 				    singularity exec -B /etc/machine-id -B /var,/run -B $HDDLIST $DSISTUDIOPATH/dsistudio_latest.sif dsi_studio --action=atk --source=bedpostX.fib.gz --track_id=$TRACTLIST --length_ratio=0.60 --tolerance=16 --track_voxel_ratio=16.0 --tip=16 --export_stat=1 --export_trk=1 --overwrite=0 --default_mask=0 --thread_count=$DSICPUS >> $DSITRACTLOGFILE.txt
 					#singularity exec -B /etc/machine-id -B /var,/run -B $HDDLIST $DSISTUDIOPATH/dsistudio_latest.sif dsi_studio --action=trk --source=bedpostX.fib.gz --track_id=$TRACTLIST --fiber_count=200000 --min_length=30 --max_length=250 --method=1 --initial_dir=1 --tip_iteration=16 --smoothing=0 --interpolation=0 --export_stat=1 --export_trk=1 --export_tdi=1 --overwrite=0 --default_mask=0 --thread_count=$DSICPUS >> $DSITRACTLOGFILE.txt
 				fi
@@ -387,6 +404,8 @@ diff_prep()
 	BVEC_AP=$7
 	BVEC_PA=$8
 	PRT=$9
+	JSON_AP=${10} 
+	JSON_PA=${11}
 
 	echo "${yellow}$(date +%x_%T): Starting preprocessing of diffusion data in $DATA folder!${normal}"
 
@@ -418,6 +437,9 @@ diff_prep()
 	else
 		paste -d " " ${BVEC_AP} ${BVEC_PA} > eddy_input.bvec	# Create eddy_input.bvec file by merge bvec files of RESOLVE_AP and RESOLVE_PA
 	fi
+	
+	cp ${JSON_AP} eddy_input_ap.json
+	cp ${JSON_PA} eddy_input_pa.json
 	
 	B0INDEX=""
 	fslsplit eddy_input.nii.gz temporary	# Split RESOLVE data into infividual images
@@ -497,8 +519,9 @@ eddy_function()
 	DATA=$1
 	echo "${yellow}$(date +%x_%T): Starting eddy on data in $DATA folder!${normal}"
 	cd $DATA
-	EDDYCMD="eddy_openmp"
-	${EDDYCMD} --imain=eddy_input.nii.gz --mask=b0_topup_mean_brain_mask.nii.gz --index=index.txt --acqp=acq_file.txt --bvecs=eddy_input.bvec --bvals=eddy_input.bval --topup=topup --out=eddy -v --data_is_shelled  > eddy_stdout.txt # --repol
+	#EDDYCMD="eddy_openmp"
+	EDDYCMD="eddy_cuda9.1"
+	${EDDYCMD} --imain=eddy_input.nii.gz --mask=b0_topup_mean_brain_mask.nii.gz --index=index.txt --acqp=acq_file.txt --bvecs=eddy_input.bvec --bvals=eddy_input.bval --topup=topup --out=eddy --json=eddy_input_ap.json -v --data_is_shelled --repol --ol_type=both --fwhm=10,6,0,0,0,0 --mporder=6 --s2v_niter=6 --niter=6 > eddy_stdout.txt 
 	echo "${yellow}$(date +%x_%T): eddy on data in $DATA folder is done.${normal}"
 }
 #-----------------------------------------------------------------------------------------------------------
