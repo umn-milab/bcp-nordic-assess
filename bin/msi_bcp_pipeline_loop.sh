@@ -89,7 +89,7 @@ for SUB in 20181029-ST001-MNBCP439999-v04-2-20mo;do
                             TMP=2g
                             QUEUE=msismall
                         elif [ $STAGE -eq 2 ];then
-                            TIME="02:15:00"
+                            TIME="03:15:00"
                             NTASKS=1
                             MEM=12g
                             TMP=5g
@@ -146,9 +146,11 @@ for SUB in 20181029-ST001-MNBCP439999-v04-2-20mo;do
 				            if [ $STAGE -eq 3 ];then
 				                tSNROK=$JOBID
 			                fi
+			                echo $JOBID > $PBSFILE.$JOBID
 			            else
 			                TRACTID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //') > /dev/null
 			                echo "${yellow}$dt $SUB: Job ID $TRACTID has been submitted for dataset $JOBFOLDER/$SUB${normal}" 
+			                echo $TRACTID > $PBSFILE.$TRACTID
 			            fi
 				    done
 			    else
@@ -171,6 +173,7 @@ for SUB in 20181029-ST001-MNBCP439999-v04-2-20mo;do
 	                chmod 775 $PBSFILE.sh
 			        dt=$(date '+%Y/%m/%d %H:%M:%S');
 			        tSNRID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //')
+			        echo $tSNRID > $PBSFILE.$tSNRID
 		            echo "${yellow}$dt $SUB: Job ID $tSNRID has been submitted for dataset $tSNRJOBFOLDER/$SUB${normal}"
 		        else
 		            dt=$(date '+%Y/%m/%d %H:%M:%S');
@@ -188,8 +191,8 @@ for SUB in 20181029-ST001-MNBCP439999-v04-2-20mo;do
 	                chmod 775 $PBSFILE.sh
 			        dt=$(date '+%Y/%m/%d %H:%M:%S');
 			        SNRID=$(sbatch -p $QUEUE $PBSFILE.sh | sed 's/.* //')
+			        echo $SNRID > $PBSFILE.$SNRID
 		            echo "${yellow}$dt $SUB: Job ID $SNRID has been submitted for dataset $SNRJOBFOLDER/$SUB${normal}"
-			        
 		        else
 		            dt=$(date '+%Y/%m/%d %H:%M:%S');
 			        echo "${green}$dt $SUB: SNR analysis appears to be completed for dataset $SNRJOBFOLDER/$SUB${normal}"
