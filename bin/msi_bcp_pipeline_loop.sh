@@ -91,7 +91,7 @@ for SUB in 20181029-ST001-MNBCP439999-v04-2-20mo;do
                         elif [ $STAGE -eq 2 ];then
                             TIME="02:15:00"
                             NTASKS=1
-                            MEM=5g
+                            MEM=12g
                             TMP=5g
                             QUEUE=v100,k40 #,k40 #a100-4
                         elif [ $STAGE -eq 3 ];then
