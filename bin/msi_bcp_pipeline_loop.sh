@@ -101,7 +101,7 @@ for SUB in 20180625-ST001-MNBCP805063-v06-2-24mo;do # 20181029-ST001-MNBCP439999
                             TMP=5g
                             QUEUE=msismall
                         elif [ $STAGE -eq 4 ];then
-                            TIME="01:15:00"
+                            TIME="03:15:00"
                             NTASKS=1
                             MEM=5g
                             TMP=5g
