@@ -173,7 +173,7 @@ main()
 	fi
 
     if [ $STAGE -eq 1 ] || [ $STAGE -eq 0 ]; then
-	    if [ ! -f $RESULTFOLDER/b0.nii.gz ];then
+	    if [ ! -f $RESULTFOLDER/b0.nii.gz ] || [ ! -f $RESULTFOLDER/eddy_input_ap.json ];then
 		    diff_prep $DMRI_AP $DMRI_PA $READOUT $RESULTFOLDER $BVAL_AP $BVAL_PA $BVEC_AP $BVEC_PA	$PROTOCOL $JSON_AP $JSON_PA # Call diff_preop function
 	    else
 		    echo "${green}$(date +%x_%T): Preprocessing of diffusion data in $RESULTFOLDER folder has been done before.${normal}"
