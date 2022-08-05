@@ -1,7 +1,7 @@
 clear all; clc;
 close all;
 data_folder='/home/range1-raid1/labounek/data-on-porto';
-extract_data_filename='extract_data_20220722.mat';
+extract_data_filename='extract_data_updated_eddy_20220805.mat';
 project_folder=fullfile(data_folder,'baby-infant');
 table_folder=fullfile(project_folder,'tables');
 save_folder = fullfile(project_folder,'pictures','bcp_paper_export');
@@ -318,10 +318,10 @@ if extract_data == 1
             odi_file = fullfile(sub_folder,'NODDI','matlab-toolbox','FIT_odi');
             eddy_file = fullfile(sub_folder,'eddy.eddy_parameters');
 
-            if isfile([f2_file '.nii.gz']) && isfile([JHU_file '.nii.gz']) && isfile([FA_file '.nii.gz']) && isfile([fsum_file '.nii.gz']) ...
-                    && ~(strcmp(sub{sb,1},'20180531-ST001-MNBCP470431-v06-1-24mo') && contains(protocol_folder{pr,1},'6shell')) ...
-                    && ~(strcmp(sub{sb,1},'20181218-ST001-MNBCP513010-v01-1-16mo') && strcmp(protocol_folder{pr,1},'dmri79-offline')) ...
-                    && ~(strcmp(sub{sb,1},'20181218-ST001-MNBCP513010-v01-1-16mo') && strcmp(protocol_folder{pr,1},'dmri79-nordic'))
+            if isfile([f2_file '.nii.gz']) && isfile([JHU_file '.nii.gz']) && isfile([FA_file '.nii.gz']) && isfile([fsum_file '.nii.gz']) && isfile([odi_file '.nii.gz']) ...
+                    && ~(strcmp(sub{sb,1},'20180531-ST001-MNBCP470431-v06-1-24mo') && contains(protocol_folder{pr,1},'6shell'))
+%                     && ~(strcmp(sub{sb,1},'20181218-ST001-MNBCP513010-v01-1-16mo') && strcmp(protocol_folder{pr,1},'dmri79-offline')) ...
+%                     && ~(strcmp(sub{sb,1},'20181218-ST001-MNBCP513010-v01-1-16mo') && strcmp(protocol_folder{pr,1},'dmri79-nordic'))
 %                     && ~(strcmp(sub{sb,1},'20180419-ST001-MNBCP372377-v02-1-5mo') && strcmp(protocol_folder{pr,1},'dmri-6shell-offline')) ...
 %                     && ~(strcmp(sub{sb,1},'20180605-ST001-MNBCP277066-v06-1-24mo') && strcmp(protocol_folder{pr,1},'dmri-6shell-offline'))
                     %&& ~(strcmp(sub{sb,1},'20180718-ST001-MNBCP439083-v03-1-7mo') && strcmp(protocol_folder{pr,1},'dmri-6shell-nordic')) ...
@@ -901,11 +901,11 @@ pause(0.2)
 disp('Everything done.')
 %% Internal functions
 function draw_cross_correlation_plot(xdata,xdata_name,xdata_order,ydata,ydata_name,ydata_order,lnwdth,fntsz,clr,draw_order,pname)
-        metric = {'FA','fsum','d','AD','MD','RD','kappa','ndi','odi'};
+        metric = {'FA','fsum','d','MD','RD','AD','kappa','ndi','odi'};
         trlabel={'slf','cst','cc'};
         
         subpos_vec = [1 2 3 10 11 12 19 20 21 4 5 6 13 14 15 22 23 24 7 8 9 16 17 18 25 26 27];
-        ylabel_vec = {'FA' 'n/a' 'n/a' 'fsum' 'n/a' 'n/a' 'd' 'n/a' 'n/a' 'AD' 'n/a' 'n/a' 'MD' 'n/a' 'n/a' 'RD' 'n/a' 'n/a' 'kappa' 'n/a' 'n/a' 'NDI' 'n/a' 'n/a' 'ODI' 'n/a' 'n/a'};
+        ylabel_vec = {'FA' 'n/a' 'n/a' 'fsum' 'n/a' 'n/a' 'd' 'n/a' 'n/a' 'MD' 'n/a' 'n/a' 'RD' 'n/a' 'n/a' 'AD' 'n/a' 'n/a' 'kappa' 'n/a' 'n/a' 'NDI' 'n/a' 'n/a' 'ODI' 'n/a' 'n/a'};
         subpos = 1;
         
         for vr = 1:size(metric,2)
@@ -1116,6 +1116,7 @@ function draw_matrixplot(xdata,ydata,xdata_lin,ydata_lin,metr_pos,protocol_name,
 end
 
 function p = plot_cat_scatter(data,marker,data_name,ylbl,ttle,ylimits,pthr,fntsz,lnwdth,clr_grey,modality)
+        df_thr = 2;
         if strcmp(modality,'dmri')
                 if ylimits(2)<=0.7
                         psn = 0.0055;
@@ -1142,14 +1143,27 @@ function p = plot_cat_scatter(data,marker,data_name,ylbl,ttle,ylimits,pthr,fntsz
         xtickval=(1:1:size(data,2))/2;
         nm=size(data,2)/2;
         ypos = [ylimits(1)+4.5*psn ylimits(1)+6*psn];
+        data_nm_median = median(data(:,nm),'omitnan' );
+        data_2nm_median = median(data(:,2*nm),'omitnan' );
         for ind = 1:nm-1
                 [~, p(1,ind)] = ttest(data(:,nm),data(:,ind));
                 [~, p(2,ind)] = ttest(data(:,2*nm),data(:,nm+ind));
+                
+                data_ind_median = median(data(:,ind),'omitnan' );
+                data_nmind_median = median(data(:,nm+ind),'omitnan' );
+                
+                df(1,ind) = 100*(data_nm_median - data_ind_median) / data_ind_median;
+                df(2,ind) = 100*(data_2nm_median - data_nmind_median) / data_nmind_median;
         end
         [~, p(1,ind+1)] = ttest(data(:,ind-1),data(:,ind));
         [~, p(2,ind+1)] = ttest(data(:,nm+ind-1),data(:,nm+ind));
         [~, p(1,ind+2)] = ttest(data(:,nm),data(:,2*nm));
         p(2,ind+2) = NaN;
+        
+        df(1,ind+1) = 100*( median(data(:,ind),'omitnan') - median(data(:,ind-1),'omitnan') ) / median(data(:,ind-1),'omitnan');
+        df(2,ind+1) = 100*( median(data(:,nm+ind),'omitnan') - median(data(:,nm+ind-1),'omitnan') ) / median(data(:,nm+ind-1),'omitnan');
+        df(1,ind+2) = 100*( median(data(:,nm),'omitnan') - median(data(:,2*nm),'omitnan') ) / median(data(:,2*nm),'omitnan');
+        df(2,ind+2) = NaN;
 
         q15_xpos = [0.46:0.5:(size(data,2)-1)*0.5+0.46; 0.53:0.5:(size(data,2)-1)*0.5+0.53]';
         q234_xpos = [0.29:0.5:(size(data,2)-1)*0.5+0.29; 0.71:0.5:(size(data,2)-1)*0.5+0.71]';
@@ -1178,7 +1192,7 @@ function p = plot_cat_scatter(data,marker,data_name,ylbl,ttle,ylimits,pthr,fntsz
         scatter(ind*ones(size(data,1),1)/2,data(:,ind),500, [marker{ind,1}(1) '.'], 'jitter','on', 'jitterAmount', 0.135,'MarkerEdgeAlpha',0.7,'MarkerFaceAlpha',0.7);
     end
     for pr = 1:2
-        if p(pr,1)<pthr && p(pr,2)<pthr
+        if p(pr,1)<pthr && p(pr,2)<pthr && max(abs(df(pr,1:2)))>df_thr
             ptext = get_ptext(max(p(pr,[1 2])),'le');
             text(xtickval(3*(pr-1)+(nm-1)),ylimits(1)+2*psn,ptext,'HorizontalAlignment','Center','FontSize',fntsz,'Color',clr_grey)         
             for lr =1:nm
@@ -1203,7 +1217,7 @@ function p = plot_cat_scatter(data,marker,data_name,ylbl,ttle,ylimits,pthr,fntsz
 %                     end
 %                 end
         end
-        if p(pr,3)<pthr
+        if p(pr,3)<pthr && abs(df(pr,3))>df_thr
             ptext = get_ptext(p(pr,3),'eq');
             pxpos=3*(pr-1)/2+0.75;
             text(pxpos,ylimits(2)-5*psn,ptext,'HorizontalAlignment','Center','FontSize',fntsz,'Color',clr_grey)
@@ -1214,7 +1228,7 @@ function p = plot_cat_scatter(data,marker,data_name,ylbl,ttle,ylimits,pthr,fntsz
             end
         end
     end
-    if p(1,end)<pthr
+    if p(1,end)<pthr && abs(df(1,end))>df_thr
         ptext = get_ptext(p(1,end),'eq');
         text(xtickval(nm+2)-0.25,ylimits(2)-1*psn,ptext,'HorizontalAlignment','Center','FontSize',fntsz,'Color',clr_grey)
         for pr = 1:2
