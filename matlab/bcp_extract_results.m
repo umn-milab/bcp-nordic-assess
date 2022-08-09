@@ -1,7 +1,7 @@
 clear all; clc;
 close all;
 data_folder='/home/range1-raid1/labounek/data-on-porto';
-extract_data_filename='extract_data_updated_eddy_20220805.mat';
+extract_data_filename='extract_data_updated_eddy_20220808.mat';
 project_folder=fullfile(data_folder,'baby-infant');
 table_folder=fullfile(project_folder,'tables');
 save_folder = fullfile(project_folder,'pictures','bcp_paper_export');
@@ -606,9 +606,114 @@ for pr = 1:size(protocol_folder,1)
                 end
         end
 end
-%% Results talbe of microstructural measurements
+%% Results talbe of microstructural measurements derived by JHU atlas
 dmri_id = [2 1 5 4 3 6 7 8 9]; % FA, MD, RD, AD, fsum, d , kappa, NDI and ODI indexes in data variable
-[tbl_dmri, tbl_dmri_p] = build_dmri_table(data,dmri_id,protocol_name,age);
+[tbl_dmri_jhu, tbl_dmri_jhu_p, tbl_dmri_jhu_reduced] = build_dmri_table(data,dmri_id,protocol_name,age);
+%% Results talbe of microstructural measurements derived by tractography
+tractdmri_id = 1:9; % FA, MD, RD, AD, fsum, d , kappa, NDI and ODI indexes in data variable
+[tbl_dmri_tract, tbl_dmri_tract_p, tbl_dmri_tract_reduced] = build_dmri_table(tract_data([21 24 25 23 22 26 27 28 30],:,:,:),tractdmri_id,protocol_name,age);
+%% Test differences between JHU-atlas and tractography based results
+cov_jhu = cell2mat(tbl_dmri_jhu_reduced([3:8 11:16 19:24],4:3:28));
+cov_tract = cell2mat(tbl_dmri_tract_reduced([3:8 11:16 19:24],4:3:28));
+cov_diff = cov_tract - cov_jhu;
+cov_jhu_online = cov_jhu(1:3:end-2,:);
+cov_jhu_offline = cov_jhu(2:3:end-1,:);
+cov_jhu_nordic = cov_jhu(3:3:end,:);
+cov_tract_online = cov_tract(1:3:end-2,:);
+cov_tract_offline = cov_tract(2:3:end-1,:);
+cov_tract_nordic = cov_tract(3:3:end,:);
+cov_diff_online = cov_tract_online - cov_jhu_online;
+cov_diff_offline = cov_tract_offline - cov_jhu_offline;
+cov_diff_nordic = cov_tract_nordic - cov_jhu_nordic;
+
+
+cov_stat(1,1) = mean(cov_jhu(:),'omitnan');
+cov_stat(1,2) = std(cov_jhu(:),'omitnan');
+cov_stat(2,1) = mean(cov_tract(:),'omitnan');
+cov_stat(2,2) = std(cov_tract(:),'omitnan');
+cov_stat(3,1) = mean(cov_diff(:),'omitnan');
+cov_stat(3,2) = std(cov_diff(:),'omitnan');
+[~, cov_stat(4,1)] = ttest(cov_jhu(:),cov_tract(:));
+cov_stat(4,2) = NaN;
+
+cov_stat(1,3) = mean(cov_jhu_online(:),'omitnan');
+cov_stat(1,4) = std(cov_jhu_online(:),'omitnan');
+cov_stat(1,5) = mean(cov_jhu_offline(:),'omitnan');
+cov_stat(1,6) = std(cov_jhu_offline(:),'omitnan');
+cov_stat(1,7) = mean(cov_jhu_nordic(:),'omitnan');
+cov_stat(1,8) = std(cov_jhu_nordic(:),'omitnan');
+
+cov_stat(2,3) = mean(cov_tract_online(:),'omitnan');
+cov_stat(2,4) = std(cov_tract_online(:),'omitnan');
+cov_stat(2,5) = mean(cov_tract_offline(:),'omitnan');
+cov_stat(2,6) = std(cov_tract_offline(:),'omitnan');
+cov_stat(2,7) = mean(cov_tract_nordic(:),'omitnan');
+cov_stat(2,8) = std(cov_tract_nordic(:),'omitnan');
+
+cov_stat(3,3) = mean(cov_diff_online(:),'omitnan');
+cov_stat(3,4) = std(cov_diff_online(:),'omitnan');
+cov_stat(3,5) = mean(cov_diff_offline(:),'omitnan');
+cov_stat(3,6) = std(cov_diff_offline(:),'omitnan');
+cov_stat(3,7) = mean(cov_diff_nordic(:),'omitnan');
+cov_stat(3,8) = std(cov_diff_nordic(:),'omitnan');
+
+[~, cov_stat(4,3)] = ttest(cov_jhu_online(:),cov_tract_online(:));
+cov_stat(4,4) = NaN;
+[~, cov_stat(4,5)] = ttest(cov_jhu_offline(:),cov_tract_offline(:));
+cov_stat(4,6) = NaN;
+[~, cov_stat(4,7)] = ttest(cov_jhu_nordic(:),cov_tract_nordic(:));
+cov_stat(4,8) = NaN;
+
+corr_jhu = cell2mat(tbl_dmri_jhu_reduced([3:8 11:16 19:24],2:3:26));
+corr_tract = cell2mat(tbl_dmri_tract_reduced([3:8 11:16 19:24],2:3:26));
+corr_diff = corr_tract - corr_jhu;
+corr_jhu_online = corr_jhu(1:3:end-2,:);
+corr_jhu_offline = corr_jhu(2:3:end-1,:);
+corr_jhu_nordic = corr_jhu(3:3:end,:);
+corr_tract_online = corr_tract(1:3:end-2,:);
+corr_tract_offline = corr_tract(2:3:end-1,:);
+corr_tract_nordic = corr_tract(3:3:end,:);
+corr_diff_online = corr_tract_online - corr_jhu_online;
+corr_diff_offline = corr_tract_offline - corr_jhu_offline;
+corr_diff_nordic = corr_tract_nordic - corr_jhu_nordic;
+
+corr_stat(1,1) = mean(abs(corr_jhu(:)),'omitnan');
+corr_stat(1,2) = std(abs(corr_jhu(:)),'omitnan');
+corr_stat(2,1) = mean(abs(corr_tract(:)),'omitnan');
+corr_stat(2,2) = std(abs(corr_tract(:)),'omitnan');
+
+corr_stat(3,1) =mean(corr_diff(:),'omitnan');
+corr_stat(3,2) = std(corr_diff(:),'omitnan');
+[~, corr_stat(4,1)] = ttest(corr_jhu(:),corr_tract(:));
+corr_stat(4,2) = NaN;
+
+corr_stat(1,3) = mean(abs(corr_jhu_online(:)),'omitnan');
+corr_stat(1,4) = std(abs(corr_jhu_online(:)),'omitnan');
+corr_stat(1,5) = mean(abs(corr_jhu_offline(:)),'omitnan');
+corr_stat(1,6) = std(abs(corr_jhu_offline(:)),'omitnan');
+corr_stat(1,7) = mean(abs(corr_jhu_nordic(:)),'omitnan');
+corr_stat(1,8) = std(abs(corr_jhu_nordic(:)),'omitnan');
+
+corr_stat(2,3) = mean(abs(corr_tract_online(:)),'omitnan');
+corr_stat(2,4) = std(abs(corr_tract_online(:)),'omitnan');
+corr_stat(2,5) = mean(abs(corr_tract_offline(:)),'omitnan');
+corr_stat(2,6) = std(abs(corr_tract_offline(:)),'omitnan');
+corr_stat(2,7) = mean(abs(corr_tract_nordic(:)),'omitnan');
+corr_stat(2,8) = std(abs(corr_tract_nordic(:)),'omitnan');
+
+corr_stat(3,3) = mean(corr_diff_online(:),'omitnan');
+corr_stat(3,4) = std(corr_diff_online(:),'omitnan');
+corr_stat(3,5) = mean(corr_diff_offline(:),'omitnan');
+corr_stat(3,6) = std(corr_diff_offline(:),'omitnan');
+corr_stat(3,7) = mean(corr_diff_nordic(:),'omitnan');
+corr_stat(3,8) = std(corr_diff_nordic(:),'omitnan');
+
+[~, corr_stat(4,3)] = ttest(corr_jhu_online(:),corr_tract_online(:));
+corr_stat(4,4) = NaN;
+[~, corr_stat(4,5)] = ttest(corr_jhu_offline(:),corr_tract_offline(:));
+corr_stat(4,6) = NaN;
+[~, corr_stat(4,7)] = ttest(corr_jhu_nordic(:),corr_tract_nordic(:));
+corr_stat(4,8) = NaN;
 %% Extract subject-specific values (getsubvalue needs to be updated)
 % tbl_slf_sub3 = getsubvalue(3,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
 % tbl_slf_sub5 = getsubvalue(5,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
@@ -686,131 +791,6 @@ dmri_pos = [1 5 4];
 draw_matrixplot(age,data,age_lin,yfit,dmri_pos,protocol_name,protocol_marker,protocol_order,age_lbl,ylbl,ttle,3,3,[age_min age_max])
 print(fullfile(save_folder,'figure3'), '-dpng', '-r300')
 pause(0.2)
-%% Results visualization - figure 19
-dmri_pos = [2 3 6 1 5 4 7 8 9];
-fig_ind=17;
-h(fig_ind+2).fig=figure(fig_ind+2);
-set(h(fig_ind+2).fig,'Position',[50 50 2300 1200])
-ylimits = [
-        0.28 0.5
-        0.45 0.63
-        0.45 0.67
-        0.16 0.46
-        0.33 0.53
-        0.23 0.56
-        1.23 1.4
-        1.2 1.71
-        1.36 2.36
-        ];
-sbpl = 1;
-
-for y = 1:3
-        for x = 1:size(ttle,2)
-                subplot(3,3,sbpl)
-                inp=squeeze(data(dmri_pos(y),x,:,:))';
-                if y == 1
-                        ttle_text = ttle{1,x};
-                else
-                        ttle_text = 'n/a';
-                end
-                if x == 1
-                        ylbl_text = ylbl{dmri_pos(y),1};
-                else
-                        ylbl_text = 'n/a';
-                end
-                if sbpl >= 7
-                        xlbl_text = protocol_name;
-                else
-                        xlbl_text = ' ';
-                end
-                p_ttest_dmri_jhu(:,:,x,dmri_pos(y)) = plot_cat_scatter(inp,protocol_marker,xlbl_text, ylbl_text,ttle_text,ylimits(sbpl,:),pthr,fntsz-1,lnwdth,clr_grey,'dmri');
-                sbpl = sbpl + 1;
-        end
-end
-print(fullfile(save_folder,['figure' num2str(fig_ind+2)]), '-dpng', '-r300')
-pause(0.2)
-
-h(fig_ind+3).fig=figure(fig_ind+3);
-set(h(fig_ind+3).fig,'Position',[50 50 2300 1200])
-ylimits = [
-        0.6 1.05
-        0.6 0.9
-        0.6 1.1
-        0.45 0.88
-        0.35 0.6
-        0.35 0.75
-        0.95 1.4
-        1.0 1.5
-        1.0 1.9
-        ];
-sbpl = 1;
-
-for y = 4:6
-        for x = 1:size(ttle,2)
-                subplot(3,3,sbpl)
-                inp=squeeze(data(dmri_pos(y),x,:,:))';
-                if y == 4
-                        ttle_text = ttle{1,x};
-                else
-                        ttle_text = 'n/a';
-                end
-                if x == 1
-                        ylbl_text = ylbl{dmri_pos(y),1};
-                else
-                        ylbl_text = 'n/a';
-                end
-                if sbpl >= 7
-                        xlbl_text = protocol_name;
-                else
-                        xlbl_text = ' ';
-                end
-                p_ttest_dmri_jhu(:,:,x,dmri_pos(y)) = plot_cat_scatter(inp,protocol_marker,xlbl_text, ylbl_text,ttle_text,ylimits(sbpl,:),pthr,fntsz-1,lnwdth,clr_grey,'dmri');
-                sbpl = sbpl + 1;
-        end
-end
-print(fullfile(save_folder,['figure' num2str(fig_ind+3)]), '-dpng', '-r300')
-pause(0.2)
-
-h(fig_ind+4).fig=figure(fig_ind+4);
-set(h(fig_ind+4).fig,'Position',[50 50 2300 1200])
-ylimits = [
-        0.25 0.45
-        0.3 0.8
-        0.4 1.6
-        0.2 0.55
-        0.38 0.72
-        0.2 0.8
-        0.15 0.27
-        0.1 0.22
-        0.05 0.22
-        ];
-sbpl = 1;
-
-for y = 7:9
-        for x = 1:size(ttle,2)
-                subplot(3,3,sbpl)
-                inp=squeeze(data(dmri_pos(y),x,:,:))';
-                if y == 7
-                        ttle_text = ttle{1,x};
-                else
-                        ttle_text = 'n/a';
-                end
-                if x == 1
-                        ylbl_text = ylbl{dmri_pos(y),1};
-                else
-                        ylbl_text = 'n/a';
-                end
-                if sbpl >= 7
-                        xlbl_text = protocol_name;
-                else
-                        xlbl_text = ' ';
-                end
-                p_ttest_dmri_jhu(:,:,x,dmri_pos(y)) = plot_cat_scatter(inp,protocol_marker,xlbl_text, ylbl_text,ttle_text,ylimits(sbpl,:),pthr,fntsz-1,lnwdth,clr_grey,'dmri');
-                sbpl = sbpl + 1;
-        end
-end
-% print(fullfile(save_folder,['figure' num2str(fig_ind+4)]), '-dpng', '-r300')
-% pause(0.2)
 %% Results visualization - figure 4
 h(4).fig=figure(4);
 set(h(4).fig,'Position',[50 50 1300 1100])
@@ -857,7 +837,7 @@ dmri_pos = [7 8 9];
 draw_matrixplot(age,data,age_lin,yfit,dmri_pos,protocol_name,protocol_marker,protocol_order,age_lbl,ylbl,ttle,3,3,[age_min age_max])
 print(fullfile(save_folder,'figure9'), '-dpng', '-r300')
 pause(0.2)
-%% Results visualization - figure 10-19
+%% Results visualization - figure 10-17
 measure_pos = [
         3 1 2
         4 5 6
@@ -896,6 +876,144 @@ h(fig_ind+1).fig=figure(fig_ind+1);
 set(h(fig_ind+1).fig,'Position',[10 50 2530 650])
 draw_cross_correlation_plot(tract_data,tract_data_name_dsi,tract_tractorder,data,data_name,data_tractorder,lnwdth,fntsz,protocol_marker,protocol_order,protocol_name)
 print(fullfile(save_folder,['figure' num2str(fig_ind+1)]), '-dpng', '-r300')
+pause(0.2)
+%% Results visualization - figure 19-21
+dmri_pos = [2 3 6 1 5 4 7 8 9];
+h(fig_ind+2).fig=figure(fig_ind+2);
+set(h(fig_ind+2).fig,'Position',[50 50 1600 1200])
+ylimits = [
+        0.28 0.5
+        0.45 0.61
+        0.45 0.66
+        0.16 0.45
+        0.32 0.50
+        0.25 0.52
+        1.27 1.41
+        1.2 1.7
+        1.36 2.36
+        ];
+sbpl = 1;
+
+for y = 1:3
+        for x = 1:size(ttle,2)
+                subplot(3,3,sbpl)
+                inp=squeeze(data(dmri_pos(y),x,:,:))';
+                if y == 1
+                        ttle_text = ttle{1,x};
+                else
+                        ttle_text = 'n/a';
+                end
+                if x == 1
+                        ylbl_text = ylbl{dmri_pos(y),1};
+                else
+                        ylbl_text = 'n/a';
+                end
+                if sbpl >= 7
+                        xlbl_text = protocol_name;
+                else
+                        xlbl_text = ' ';
+                end
+                p_ttest_dmri_jhu(:,:,x,dmri_pos(y)) = plot_cat_scatter(inp,protocol_marker,xlbl_text, ylbl_text,ttle_text,ylimits(sbpl,:),pthr,fntsz-1,lnwdth,clr_grey,'dmri');
+                ylm = ylim;
+                if sbpl == 1 || sbpl == 4
+                        ylim([0.96*ylm(1) ylm(2)])
+                elseif sbpl >= 8                   
+                        ylim([ylm(1) 1.01*ylm(2)])
+                end
+                sbpl = sbpl + 1;
+        end
+end
+print(fullfile(save_folder,['figure' num2str(fig_ind+2) '-jhu']), '-dpng', '-r300')
+pause(0.2)
+
+h(fig_ind+3).fig=figure(fig_ind+3);
+set(h(fig_ind+3).fig,'Position',[50 50 1600 1200])
+ylimits = [
+        0.6 1.00
+        0.6 0.87
+        0.67 1.07
+        0.45 0.82
+        0.37 0.6
+        0.35 0.72
+        1.00 1.355
+        1.0 1.45
+        1.1 1.8
+        ];
+sbpl = 1;
+
+for y = 4:6
+        for x = 1:size(ttle,2)
+                subplot(3,3,sbpl)
+                inp=squeeze(data(dmri_pos(y),x,:,:))';
+                if y == 4
+                        ttle_text = ttle{1,x};
+                else
+                        ttle_text = 'n/a';
+                end
+                if x == 1
+                        ylbl_text = ylbl{dmri_pos(y),1};
+                else
+                        ylbl_text = 'n/a';
+                end
+                if sbpl >= 7
+                        xlbl_text = protocol_name;
+                else
+                        xlbl_text = ' ';
+                end
+                p_ttest_dmri_jhu(:,:,x,dmri_pos(y)) = plot_cat_scatter(inp,protocol_marker,xlbl_text, ylbl_text,ttle_text,ylimits(sbpl,:),pthr,fntsz-1,lnwdth,clr_grey,'dmri');
+                sbpl = sbpl + 1;
+        end
+end
+print(fullfile(save_folder,['figure' num2str(fig_ind+3) '-jhu']), '-dpng', '-r300')
+pause(0.2)
+
+h(fig_ind+4).fig=figure(fig_ind+4);
+set(h(fig_ind+4).fig,'Position',[50 50 1600 1200])
+ylimits = [
+        0.25 0.40
+        0.3 0.72
+        0.4 1.6
+        0.2 0.55
+        0.38 0.72
+        0.2 0.8
+        0.17 0.26
+        0.1 0.21
+        0.05 0.21
+        ];
+sbpl = 1;
+
+for y = 7:9
+        for x = 1:size(ttle,2)
+                subplot(3,3,sbpl)
+                inp=squeeze(data(dmri_pos(y),x,:,:))';
+                if y == 7
+                        ttle_text = ttle{1,x};
+                else
+                        ttle_text = 'n/a';
+                end
+                if x == 1
+                        ylbl_text = ylbl{dmri_pos(y),1};
+                else
+                        ylbl_text = 'n/a';
+                end
+                if sbpl >= 7
+                        xlbl_text = protocol_name;
+                else
+                        xlbl_text = ' ';
+                end
+                p_ttest_dmri_jhu(:,:,x,dmri_pos(y)) = plot_cat_scatter(inp,protocol_marker,xlbl_text, ylbl_text,ttle_text,ylimits(sbpl,:),pthr,fntsz-1,lnwdth,clr_grey,'dmri');
+                ylm = ylim;
+                if sbpl == 3 || sbpl == 4
+                        ylim([0.96*ylm(1) ylm(2)])
+                elseif sbpl == 5                   
+                        ylim([ylm(1) 1.01*ylm(2)])
+                elseif sbpl == 6                   
+                        ylim([0.94*ylm(1) 1.02*ylm(2)])
+                end
+                sbpl = sbpl + 1;
+        end
+end
+print(fullfile(save_folder,['figure' num2str(fig_ind+4) '-jhu']), '-dpng', '-r300')
 pause(0.2)
 %%
 disp('Everything done.')
@@ -990,7 +1108,7 @@ function draw_kernels(xvec,kernels,marker,xlimits,labels,fntsz,lnwdth,xlbl,ylbl)
              'FontSize',fntsz)
 end
 
-function [tbl, p_tbl] = build_dmri_table(data,dmri_id,protocol_name,age)
+function [tbl, p_tbl, tbl2] = build_dmri_table(data,dmri_id,protocol_name,age)
     tbl = cell(0,0);
     p_tbl = ones(size(data,3),size(data,1),size(data,2));
     for z = 1:size(data,2)
@@ -1035,7 +1153,21 @@ function [tbl, p_tbl] = build_dmri_table(data,dmri_id,protocol_name,age)
     tbl{1,1,1}='SLF';
     tbl{1,1,2}='CST';
     tbl{1,1,3}='CC';
+    
+    tbl2 = cell(0,0);
+    for ind = 1:size(tbl,3)
+            tbl2(1,[1:3 5:6 8:9 11:12 14:15 17:18 20:21 23:24 26:27],ind) = tbl(1,2:end,ind);
+            tbl2{1,1,ind} = tbl{1,1,ind};
+            for ps = 1:9
+                tbl2{2,2+3*(ps-1),ind} = 'r'; tbl2{2,3+3*(ps-1),ind} = 'p'; tbl2{2,4+3*(ps-1),ind} = 'CoV';
+            end
+            tbl2(3:8,1,ind) = tbl(2:7,2,ind);
+            tbl2(3:8,[2:3 5:6 8:9 11:12 14:15 17:18 20:21 23:24 26:27],ind) = tbl(14:19,3:end,ind);
+            tbl2(3:8,[4:3:28],ind) = tbl(8:13,3:2:end-1,ind);
+    end
+    
     tbl = [tbl(:,:,1); tbl(:,:,2); tbl(:,:,3)];
+    tbl2 = [tbl2(:,:,1); tbl2(:,:,2); tbl2(:,:,3)];
     p_tbl = [p_tbl(:,:,1); p_tbl(:,:,2); p_tbl(:,:,3)];
 end
 
@@ -1089,17 +1221,22 @@ function draw_graph(xdata,ydata,marker,order,grph_type,fntsz,lnwdth,callholdon,c
 end
 
 function draw_matrixplot(xdata,ydata,xdata_lin,ydata_lin,metr_pos,protocol_name,protocol_marker,protocol_order,xlbl,ylbl,ttle,subplotrows,subplotcols,xlimits)
+    show_legend = 0;
     ax_ps = 1;
     for metr = metr_pos
         for trct = 1:size(ydata_lin,2)
             lgnd_pos =  'northeast';
-            if ((metr == 1 || metr==3) && trct == 1) || (metr==8 && trct == 3)
-                lgnd = protocol_name;
-                if metr == 3 || metr==8
-                    lgnd_pos = 'southeast';
-                end
+            if show_legend == 1 
+                    if ((metr == 1 || metr==3) && trct == 1) || (metr==8 && trct == 3)
+                        lgnd = protocol_name;
+                        if metr == 3 || metr==8
+                            lgnd_pos = 'southeast';
+                        end
+                    else
+                        lgnd = 'n/a';
+                    end
             else
-                lgnd = 'n/a';
+                    lgnd = 'n/a';
             end
             if metr == metr_pos(end)
                 x_lbl = xlbl;
@@ -1116,9 +1253,11 @@ function draw_matrixplot(xdata,ydata,xdata_lin,ydata_lin,metr_pos,protocol_name,
 end
 
 function p = plot_cat_scatter(data,marker,data_name,ylbl,ttle,ylimits,pthr,fntsz,lnwdth,clr_grey,modality)
-        df_thr = 2;
+        df_thr = 1.5;
         if strcmp(modality,'dmri')
-                if ylimits(2)<=0.7
+                if ylimits(2)<=0.5
+                        psn = 0.0038;
+                elseif ylimits(2)<=0.7
                         psn = 0.0055;
                 elseif ylimits(2)<=0.9
                         psn = 0.0095;
@@ -1259,7 +1398,7 @@ function p = plot_cat_scatter(data,marker,data_name,ylbl,ttle,ylimits,pthr,fntsz
              'TickLength',[0 0],'LineWidth',lnwdth,...
              'FontSize',fntsz)
      if ~strcmp(data_name,' ')
-        xtickangle(20)
+        xtickangle(30)
      end
 end
 
@@ -1555,6 +1694,9 @@ end
 
 function tract_data_name = correct_tract_data_name(tract_data_name)
         for ind = 1:size(tract_data_name,2)
+                if strcmp(tract_data_name{1,ind},'number_of_tracts')
+                        tract_data_name{1,ind} = 'Number of streamlines';
+                end
                 if length(tract_data_name{1,ind})>2
                         if strcmp(tract_data_name{1,ind}(end-2:end),'mm3')
                                 tract_data_name{1,ind}(end-2:end+3) = '[mm^3]';
@@ -1570,7 +1712,7 @@ function tract_data_name = correct_tract_data_name(tract_data_name)
                 end
                 if ~strcmp(tract_data_name{1,ind},'fsum') && ~strcmp(tract_data_name{1,ind},'ficvf') && ~strcmp(tract_data_name{1,ind},'fiso') && ~strcmp(tract_data_name{1,ind},'odi') && ~strcmp(tract_data_name{1,ind},'kappa') && ~strcmp(tract_data_name{1,ind},'d') && ~strcmp(tract_data_name{1,ind},'qa')
                                 tract_data_name{1,ind}(1) = upper(tract_data_name{1,ind}(1));
-                        end
+                end
                 if strcmp(tract_data_name{1,ind},'ficvf')
                         tract_data_name{1,ind} = 'Neurite density index';
                 elseif strcmp(tract_data_name{1,ind},'odi')
