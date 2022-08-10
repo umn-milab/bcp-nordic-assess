@@ -1016,6 +1016,66 @@ end
 print(fullfile(save_folder,['figure' num2str(fig_ind+4) '-jhu']), '-dpng', '-r300')
 pause(0.2)
 %%
+tract_pos = [
+        find(strcmp(tract_data_name_dsi,'FA')==1)
+        find(strcmp(tract_data_name_dsi,'fsum')==1)
+        find(strcmp(tract_data_name_dsi,'d')==1)
+        find(strcmp(tract_data_name_dsi,'MD')==1)
+        find(strcmp(tract_data_name_dsi,'RD')==1)
+        find(strcmp(tract_data_name_dsi,'AD')==1)
+        find(strcmp(tract_data_name_dsi,'kappa')==1)
+        find(strcmp(tract_data_name_dsi,'ficvf')==1)
+        find(strcmp(tract_data_name_dsi,'odi')==1)
+        ]';
+h(fig_ind+5).fig=figure(fig_ind+5);
+set(h(fig_ind+5).fig,'Position',[50 50 1600 1200])
+ylimits = [
+        0.26 0.43
+        0.36 0.49
+        0.35 0.52
+        0.13 0.38
+        0.25 0.43
+        0.15 0.42
+        1.20 1.42
+        1.15 1.78
+        1.20 1.90
+        ];
+sbpl = 1;
+
+for y = 1:3
+        for x = 1:size(ttle,2)
+                subplot(3,3,sbpl)
+                inp=squeeze(tract_data(tract_pos(y),x,:,:))';
+                if y == 1
+                        ttle_text = ttle{1,x};
+                else
+                        ttle_text = 'n/a';
+                end
+                if x == 1
+                        ylbl_text = ylbl{dmri_pos(y),1};
+                else
+                        ylbl_text = 'n/a';
+                end
+                if sbpl >= 7
+                        xlbl_text = protocol_name;
+                else
+                        xlbl_text = ' ';
+                end
+                p_ttest_tract(:,:,x,tract_pos(y)) = plot_cat_scatter(inp,protocol_marker,xlbl_text, ylbl_text,ttle_text,ylimits(sbpl,:),pthr,fntsz-1,lnwdth,clr_grey,'dmri');
+                ylm = ylim;
+                if sbpl == 1 || sbpl == 8
+                        ylim([ylm(1) 1.01*ylm(2)])
+                elseif sbpl == 4 || sbpl == 6                  
+                        ylim([0.96*ylm(1) ylm(2)])
+                end
+                sbpl = sbpl + 1;
+        end
+end
+print(fullfile(save_folder,['figure' num2str(fig_ind+5) '-tract']), '-dpng', '-r300')
+pause(0.2)
+
+
+%%
 disp('Everything done.')
 %% Internal functions
 function draw_cross_correlation_plot(xdata,xdata_name,xdata_order,ydata,ydata_name,ydata_order,lnwdth,fntsz,clr,draw_order,pname)
@@ -1253,7 +1313,7 @@ function draw_matrixplot(xdata,ydata,xdata_lin,ydata_lin,metr_pos,protocol_name,
 end
 
 function p = plot_cat_scatter(data,marker,data_name,ylbl,ttle,ylimits,pthr,fntsz,lnwdth,clr_grey,modality)
-        df_thr = 1.5;
+        df_thr = 2;
         if strcmp(modality,'dmri')
                 if ylimits(2)<=0.5
                         psn = 0.0038;
@@ -1261,7 +1321,7 @@ function p = plot_cat_scatter(data,marker,data_name,ylbl,ttle,ylimits,pthr,fntsz
                         psn = 0.0055;
                 elseif ylimits(2)<=0.9
                         psn = 0.0095;
-                elseif ylimits(2)<=1.4
+                elseif ylimits(2)<=1.41
                         psn = 0.0100;
                 elseif ylimits(2)<=1.8
                         psn = 0.0150;
@@ -1331,7 +1391,7 @@ function p = plot_cat_scatter(data,marker,data_name,ylbl,ttle,ylimits,pthr,fntsz
         scatter(ind*ones(size(data,1),1)/2,data(:,ind),500, [marker{ind,1}(1) '.'], 'jitter','on', 'jitterAmount', 0.135,'MarkerEdgeAlpha',0.7,'MarkerFaceAlpha',0.7);
     end
     for pr = 1:2
-        if p(pr,1)<pthr && p(pr,2)<pthr && max(abs(df(pr,1:2)))>df_thr
+        if p(pr,1)<pthr && p(pr,2)<pthr && min(abs(df(pr,1:2)))>df_thr
             ptext = get_ptext(max(p(pr,[1 2])),'le');
             text(xtickval(3*(pr-1)+(nm-1)),ylimits(1)+2*psn,ptext,'HorizontalAlignment','Center','FontSize',fntsz,'Color',clr_grey)         
             for lr =1:nm
