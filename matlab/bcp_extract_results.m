@@ -755,7 +755,7 @@ measure_pos = [
         21 22 26
         24 25 23
         27 28 30
-        13 20 29
+%         13 20 29
         ];
 
 tract_ylbl = {'n/a'};
@@ -932,17 +932,6 @@ for ind = 1:size(tractometry_list,2)
         tractometry_ylbl{ind,1} = tract_data_name{1,tractometry_pos(1,ind)};
 end
 tractometry_ylbl_pos = 1:size(tractometry_list,2);
-% tract_pos = [
-%         find(strcmp(tract_data_name_dsi,'mean_length_mm')==1)
-%         find(strcmp(tract_data_name_dsi,'volume_mm3')==1)
-%         find(strcmp(tract_data_name_dsi,'number_of_tracts')==1)
-%         find(strcmp(tract_data_name_dsi,'span_mm')==1)
-%         find(strcmp(tract_data_name_dsi,'curl')==1)
-%         find(strcmp(tract_data_name_dsi,'elongation')==1)
-%         find(strcmp(tract_data_name_dsi,'diameter_mm')==1)
-%         find(strcmp(tract_data_name_dsi,'trunk_volume_mm3')==1)
-%         find(strcmp(tract_data_name_dsi,'branch_volume_mm3')==1)
-%         ]';
 
 fignum = fig_ind+8;
 h(fignum).fig=figure(fignum);
@@ -1014,9 +1003,9 @@ ylimits = [
         3.4e5 6.6e5
         0.95e5 1.6e5
         4.4e5 7.4e5
-        0.6e5 1.35e5
-        0.9e4 2.4e4
-        0.7e5 1.6e5
+        0.5e5 1.3e5
+        0.8e4 2.4e4
+        0.65e5 1.55e5
         ];
 y1=10;
 y2=12;
@@ -1288,6 +1277,10 @@ function p = plot_cat_scatter(data,marker,data_name,ylbl,ttle,ylimits,pthr,fntsz
                         psn = 0.06;
                 elseif ylimits(2)<=300
                         psn = 0.7;
+                elseif ylimits(2)<=7e4
+                        psn = 0.06e4;
+                elseif ylimits(2)<=1.6e5
+                        psn = 0.03e5;
                 elseif ylimits(2)<=9e5
                         psn = 0.06e5;
                 elseif ylimits(2)<=3e6
