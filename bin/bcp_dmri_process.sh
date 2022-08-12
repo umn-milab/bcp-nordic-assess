@@ -173,7 +173,7 @@ main()
 	fi
 
     if [ $STAGE -eq 1 ] || [ $STAGE -eq 0 ]; then
-	    if [ ! -f $RESULTFOLDER/b0.nii.gz ];then
+	    if [ ! -f $RESULTFOLDER/b0.nii.gz ] || [ ! -f $RESULTFOLDER/eddy_input_ap.json ];then
 		    diff_prep $DMRI_AP $DMRI_PA $READOUT $RESULTFOLDER $BVAL_AP $BVAL_PA $BVEC_AP $BVEC_PA	$PROTOCOL $JSON_AP $JSON_PA # Call diff_preop function
 	    else
 		    echo "${green}$(date +%x_%T): Preprocessing of diffusion data in $RESULTFOLDER folder has been done before.${normal}"
@@ -521,7 +521,7 @@ eddy_function()
 	cd $DATA
 	#EDDYCMD="eddy_openmp"
 	EDDYCMD="eddy_cuda9.1"
-	${EDDYCMD} --imain=eddy_input.nii.gz --mask=b0_topup_mean_brain_mask.nii.gz --index=index.txt --acqp=acq_file.txt --bvecs=eddy_input.bvec --bvals=eddy_input.bval --topup=topup --out=eddy --json=eddy_input_ap.json -v --data_is_shelled --repol --ol_type=both --fwhm=10,6,0,0,0,0 --mporder=6 --s2v_niter=6 --niter=6 > eddy_stdout.txt 
+	${EDDYCMD} --imain=eddy_input.nii.gz --mask=b0_topup_mean_brain_mask.nii.gz --index=index.txt --acqp=acq_file.txt --bvecs=eddy_input.bvec --bvals=eddy_input.bval --topup=topup --out=eddy --json=eddy_input_ap.json -v --data_is_shelled --repol --ol_type=both --fwhm=10,6,0,0,0,0 --mporder=6 --s2v_niter=6 --niter=6 > eddy_stdout.txt # --ol_ec=2 add if necessary regarding no outliers and linked correspondence https://www.jiscmail.ac.uk/cgi-bin/webadmin?A2=FSL;38fa964.1912
 	echo "${yellow}$(date +%x_%T): eddy on data in $DATA folder is done.${normal}"
 }
 #-----------------------------------------------------------------------------------------------------------
