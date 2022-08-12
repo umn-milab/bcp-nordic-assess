@@ -1,12 +1,12 @@
 clear all; clc;
 close all;
 data_folder='/home/range1-raid1/labounek/data-on-porto';
-extract_data_filename='extract_data_updated_eddy_20220808.mat';
+extract_data_filename='extract_data_updated_eddy_20220812.mat';
 project_folder=fullfile(data_folder,'baby-infant');
 table_folder=fullfile(project_folder,'tables');
 save_folder = fullfile(project_folder,'pictures','bcp_paper_export');
 extract_data_file = fullfile(project_folder,'results',extract_data_filename);
-extract_data = 0;
+extract_data = 1;
 export_images = 1;
 pthr=0.05/7; % 7 paired t-tests per boxplot
 tract_voxel_ratio=16; % DSI Studio --atk input parameter
@@ -609,13 +609,45 @@ for pr = 1:size(protocol_folder,1)
         end
 end
 %% Results talbe of microstructural measurements derived by JHU atlas
-dmri_id = [2 1 5 4 3 6 7 8 9]; % FA, MD, RD, AD, fsum, d , kappa, NDI and ODI indexes in data variable
-[tbl_dmri_jhu, tbl_dmri_jhu_p, tbl_dmri_jhu_reduced, r_mov_jhu, p_mov_jhu] = build_dmri_table(data,dmri_id,protocol_name,age,mv_mean);
+dmri_id = [find(strcmp(data_name,'FA')==1)
+        find(strcmp(data_name,'MD')==1)
+        find(strcmp(data_name,'RD')==1)
+        find(strcmp(data_name,'AD')==1)
+        find(strcmp(data_name,'fsum')==1)
+        find(strcmp(data_name,'d')==1)
+        find(strcmp(data_name,'kappa')==1)
+        find(strcmp(data_name,'ndi')==1)
+        find(strcmp(data_name,'odi')==1)]'; % FA, MD, RD, AD, fsum, d , kappa, NDI and ODI indexes in data variable
+[tbl_dmri_jhu, tbl_dmri_jhu_p, tbl_dmri_jhu_reduced, r_mov_jhu, p_mov_jhu] = build_table(data,dmri_id,protocol_name,age,mv_mean,{'FA' 'MD' 'RD' 'AD' 'fsum' 'd' 'kappa' 'NDI' 'ODI'});
 %% Results talbe of microstructural measurements derived by tractography
-tractdmri_id = 1:9; % FA, MD, RD, AD, fsum, d , kappa, NDI and ODI indexes in data variable
-[tbl_dmri_tract, tbl_dmri_tract_p, tbl_dmri_tract_reduced, r_mov_tract, p_mov_tract] = build_dmri_table(tract_data([21 24 25 23 22 26 27 28 30],:,:,:),tractdmri_id,protocol_name,age,mv_mean);
+tractdmri_pos = [
+        find(strcmp(tract_data_name_dsi,'FA')==1)
+        find(strcmp(tract_data_name_dsi,'MD')==1)
+        find(strcmp(tract_data_name_dsi,'RD')==1)
+        find(strcmp(tract_data_name_dsi,'AD')==1)
+        find(strcmp(tract_data_name_dsi,'fsum')==1)
+        find(strcmp(tract_data_name_dsi,'d')==1)
+        find(strcmp(tract_data_name_dsi,'kappa')==1)
+        find(strcmp(tract_data_name_dsi,'ficvf')==1)
+        find(strcmp(tract_data_name_dsi,'odi')==1)
+        ]';
+tractdmri_id = 1:size(tractdmri_pos,2); % FA, MD, RD, AD, fsum, d , kappa, NDI and ODI indexes in data variable [21 24 25 23 22 26 27 28 30]
+[tbl_dmri_tract, tbl_dmri_tract_p, tbl_dmri_tract_reduced, r_mov_tract, p_mov_tract] = build_table(tract_data(tractdmri_pos,:,:,:),tractdmri_id,protocol_name,age,mv_mean,{'FA' 'MD' 'RD' 'AD' 'fsum' 'd' 'kappa' 'NDI' 'ODI'});
+%% Definhe tractometry variables and positions
+tractometry_list = {'mean_length_mm' 'volume_mm3' 'number_of_tracts' 'span_mm' 'curl' 'elongation' ...
+        'diameter_mm' 'trunk_volume_mm3' 'branch_volume_mm3' 'total_radius_of_end_regions_mm' 'total_surface_area_mm2' 'total_area_of_end_regions_mm2'};
+tractometry_pos = zeros(1,size(tractometry_list,2));
+tractometry_ylbl = {'n/a'};
+tractometry_ylbl = repmat(tractometry_ylbl,size(tractometry_pos,2),size(tract_data,2));
+for ind = 1:size(tractometry_list,2)
+        tractometry_pos(1,ind) = find(strcmp(tract_data_name_dsi,tractometry_list{1,ind})==1);
+        tractometry_ylbl{ind,1} = tract_data_name{1,tractometry_pos(1,ind)};
+end
+tractometry_ylbl_pos = 1:size(tractometry_list,2);
+%% Results talbe of tractometry
+% tractometry_id = 1:size(tractometry_pos,2);
+% [tbl_tractometry, tbl_tractometry_p, tbl_tractometry_reduced, r_mov_tractometry, p_mov_tractometry] = build_table(tract_data(tractometry_pos,:,:,:),tractometry_id,protocol_name,age,mv_mean,tract_data_name(1,tractometry_pos));
 %% Test differences between JHU-atlas and tractography based results
-
 cov_jhu = cell2mat(tbl_dmri_jhu_reduced([3:8 11:16 19:24],4:3:28));
 cov_tract = cell2mat(tbl_dmri_tract_reduced([3:8 11:16 19:24],4:3:28));
 corr_jhu = cell2mat(tbl_dmri_jhu_reduced([3:8 11:16 19:24],2:3:26));
@@ -922,17 +954,6 @@ p_ttest_tract(:,:,:,tract_pos(y1:y2)) = plot_cat_scatter_loop(tract_data,tract_p
 print(fullfile(save_folder,['figure' num2str(fignum) '-tract']), '-dpng', '-r300')
 pause(0.2)
 %% Results visualization - figure 23-28 - tractometry
-tractometry_list = {'mean_length_mm' 'volume_mm3' 'number_of_tracts' 'span_mm' 'curl' 'elongation' ...
-        'diameter_mm' 'trunk_volume_mm3' 'branch_volume_mm3' 'total_radius_of_end_regions_mm' 'total_surface_area_mm2' 'total_area_of_end_regions_mm2'};
-tractometry_pos = zeros(1,size(tractometry_list,2));
-tractometry_ylbl = {'n/a'};
-tractometry_ylbl = repmat(tractometry_ylbl,size(tractometry_pos,2),size(tract_data,2));
-for ind = 1:size(tractometry_list,2)
-        tractometry_pos(1,ind) = find(strcmp(tract_data_name_dsi,tractometry_list{1,ind})==1);
-        tractometry_ylbl{ind,1} = tract_data_name{1,tractometry_pos(1,ind)};
-end
-tractometry_ylbl_pos = 1:size(tractometry_list,2);
-
 fignum = fig_ind+8;
 h(fignum).fig=figure(fignum);
 set(h(fignum).fig,'Position',fig_scatterplot_size)
@@ -1102,21 +1123,24 @@ function draw_kernels(xvec,kernels,marker,xlimits,labels,fntsz,lnwdth,xlbl,ylbl)
              'FontSize',fntsz)
 end
 
-function [tbl, p_tbl, tbl2, r_mov, p_mov] = build_dmri_table(data,dmri_id,protocol_name,age,movement)
+function [tbl, p_tbl, tbl2, r_mov, p_mov] = build_table(data,data_id,protocol_name,age,movement,var_name)
     tbl = cell(0,0);
     p_tbl = ones(size(data,3),size(data,1),size(data,2));
     r_mov = ones(size(data,3),size(data,1),size(data,2));
     p_mov = ones(size(data,3),size(data,1),size(data,2));
     for z = 1:size(data,2)
-        tbl{1,3,z} = 'FA';
-        tbl{1,5,z} = 'MD';
-        tbl{1,7,z} = 'RD';
-        tbl{1,9,z} = 'AD';
-        tbl{1,11,z} = 'fsum';
-        tbl{1,13,z} = 'd';
-        tbl{1,15,z} = 'kappa';
-        tbl{1,17,z} = 'NDI';
-        tbl{1,19,z} = 'ODI';
+            for vr = 1:size(var_name,2)
+                    tbl{1,3+2*(vr-1),z} = var_name{1,vr};
+            end
+%         tbl{1,3,z} = 'FA';
+%         tbl{1,5,z} = 'MD';
+%         tbl{1,7,z} = 'RD';
+%         tbl{1,9,z} = 'AD';
+%         tbl{1,11,z} = 'fsum';
+%         tbl{1,13,z} = 'd';
+%         tbl{1,15,z} = 'kappa';
+%         tbl{1,17,z} = 'NDI';
+%         tbl{1,19,z} = 'ODI';
         tbl{2,1,z} = 'Mean / STD';
         tbl{8,1,z} = 'CoV [%]';
         tbl{14,1,z} = 'Corr-Age';
@@ -1126,7 +1150,7 @@ function [tbl, p_tbl, tbl2, r_mov, p_mov] = build_dmri_table(data,dmri_id,protoc
             tbl{size(protocol_name,1)+1+x,2,z} = protocol_name{x,1};
             tbl{2*size(protocol_name,1)+1+x,2,z} = protocol_name{x,1};
             for y = 1:size(data,1)
-                vec = squeeze(data(dmri_id(y),z,x,:));
+                vec = squeeze(data(data_id(y),z,x,:));
                 tbl{1+x,3+2*(y-1),z} = nanmean(vec);
                 tbl{1+x,4+2*(y-1),z} = nanstd(vec);
                 
@@ -1136,9 +1160,9 @@ function [tbl, p_tbl, tbl2, r_mov, p_mov] = build_dmri_table(data,dmri_id,protoc
                 tbl{2*size(protocol_name,1)+1+x,3+2*(y-1),z} = r(1,2);
                 tbl{2*size(protocol_name,1)+1+x,4+2*(y-1),z} = p_r(1,2);
                 if x<3
-                    nordic_vec = squeeze(data(dmri_id(y),z,3,:));
+                    nordic_vec = squeeze(data(data_id(y),z,3,:));
                 elseif x>3 && x<6
-                    nordic_vec = squeeze(data(dmri_id(y),z,6,:));
+                    nordic_vec = squeeze(data(data_id(y),z,6,:));
                 end
                 if x ~=3 && x~=6
                     [~, p_tbl(x,y,z)] = ttest(vec,nordic_vec);
