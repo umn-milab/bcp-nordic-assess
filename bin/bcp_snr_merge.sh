@@ -77,7 +77,7 @@ for SUB in `ls -d 20*mo`; do
 				folder="$PRCTL-offline"
 			fi
 			for ph in pa ap;do
-			    if [ -f $RESULTFOLDER/snr-$folder/$SUB/${ph}_snrdwibrain.tsv ]; then
+			    if [ -f $RESULTFOLDER/snr-$folder/$SUB/${ph}_snrdwibrain.tsv ] && [ $SUB != "20181029-ST001-MNBCP439999-v04-2-20mo" ]; then
 				    tail -n 1 $RESULTFOLDER/snr-$folder/$SUB/${ph}_snrdwibrain.tsv >> $RESULTFOLDER/${folder}_${ph}_snrdwibrain.tsv
 			    else
 			        if [ $PRCTL == "6shell" ];then
@@ -93,7 +93,7 @@ for SUB in `ls -d 20*mo`; do
 					tail -n 1 $RESULTFOLDER/snr-$folder/$SUB/${ph}_snrdwithalamus.tsv >> $RESULTFOLDER/${folder}_${ph}_snrdwithalamus.tsv
 				fi
 				for roi in `echo "cc slf cst"`;do
-				    if [ -f $RESULTFOLDER/snr-$folder/$SUB/${ph}_ants_jhu_${roi}_snr.tsv ]; then
+				    if [ -f $RESULTFOLDER/snr-$folder/$SUB/${ph}_ants_jhu_${roi}_snr.tsv ] && [ $SUB != "20181029-ST001-MNBCP439999-v04-2-20mo" ]; then
 					    tail -n 1 $RESULTFOLDER/snr-$folder/$SUB/${ph}_ants_jhu_${roi}_snr.tsv >> $RESULTFOLDER/${folder}_${ph}_snrdwi_ants_jhu_${roi}.tsv
 		            else
 		                if [ $PRCTL == "6shell" ];then

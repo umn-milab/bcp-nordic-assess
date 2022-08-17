@@ -1,12 +1,17 @@
+% Useful commands:
+% sub(squeeze(tract_data(strcmp(tract_data_name_dsi,'branch_volume_mm3'),2,1,:))>4000,1)
 clear all; clc;
 close all;
 data_folder='/home/range1-raid1/labounek/data-on-porto';
-extract_data_filename='extract_data_updated_eddy_20220812.mat';
+extract_data_filename='extract_data_updated_eddy_20220817.mat';
 project_folder=fullfile(data_folder,'baby-infant');
 table_folder=fullfile(project_folder,'tables');
+jhu_roi = 'reconstruction_specific';
 save_folder = fullfile(project_folder,'pictures','bcp_paper_export');
+% jhu_roi = 'same'; % Use NORDIC JHU mask for JHU-atlas based dMRI value extraction
+% save_folder = fullfile(project_folder,'pictures','bcp_paper_export_same_jhu_roi');
 extract_data_file = fullfile(project_folder,'results',extract_data_filename);
-extract_data = 1;
+extract_data = 0;
 export_images = 1;
 pthr=0.05/7; % 7 paired t-tests per boxplot
 tract_voxel_ratio=16; % DSI Studio --atk input parameter
@@ -17,7 +22,6 @@ voxel_edge = 1.5;% mm i.e. voxel size edge
 FAx_vec = 0:0.01:1;
 fig_scatterplot_size=[50 50 1600 1200];
 fig_size_age_dependence = [50 50 1800 1350];
-
 
 addpath('/home/range1-raid1/labounek/toolbox/matlab/spm12');
 addpath('/home/range1-raid1/labounek/toolbox/matlab/path_functions');
@@ -296,6 +300,13 @@ if extract_data == 1
     for sb = 1:size(sub,1)
         for pr = 1:size(protocol_folder,1)
             sub_folder= fullfile(project_folder,'results',protocol_folder{pr,1},sub{sb,1});
+            if contains(protocol_folder{pr,1},'dmri79') && strcmp(jhu_roi,'same')
+                    jhu_folder = fullfile(project_folder,'results','dmri79-nordic',sub{sb,1});
+            elseif contains(protocol_folder{pr,1},'6shell') && strcmp(jhu_roi,'same')
+                    jhu_folder = fullfile(project_folder,'results','dmri-6shell-nordic',sub{sb,1});
+            else
+                    jhu_folder = sub_folder;
+            end
             if strcmp(whichdti,'single-shell-1500')
                 FA_file = fullfile(sub_folder,'single-shell-1500','dti_FA');
                 MD_file = fullfile(sub_folder,'single-shell-1500','dti_MD');
@@ -307,7 +318,7 @@ if extract_data == 1
                 AD_file = fullfile(sub_folder,'dti_AD');
                 RD_file = fullfile(sub_folder,'dti_RD');
             end
-            JHU_file = fullfile(sub_folder,'ants_jhu_labels');
+            JHU_file = fullfile(jhu_folder,'ants_jhu_labels');
             f1_file = fullfile([sub_folder '.bedpostX'],'mean_f1samples');
             f2_file = fullfile([sub_folder '.bedpostX'],'mean_f2samples');
             f3_file = fullfile([sub_folder '.bedpostX'],'mean_f3samples');
@@ -321,7 +332,8 @@ if extract_data == 1
             eddy_file = fullfile(sub_folder,'eddy.eddy_parameters');
 
             if isfile([f2_file '.nii.gz']) && isfile([JHU_file '.nii.gz']) && isfile([FA_file '.nii.gz']) && isfile([fsum_file '.nii.gz']) && isfile([odi_file '.nii.gz']) ...
-                    && ~(strcmp(sub{sb,1},'20180531-ST001-MNBCP470431-v06-1-24mo') && contains(protocol_folder{pr,1},'6shell'))
+                    && ~(strcmp(sub{sb,1},'20180531-ST001-MNBCP470431-v06-1-24mo') && contains(protocol_folder{pr,1},'6shell')) ...
+                    && ~strcmp(sub{sb,1},'20181029-ST001-MNBCP439999-v04-2-20mo')
 %                     && ~(strcmp(sub{sb,1},'20181218-ST001-MNBCP513010-v01-1-16mo') && strcmp(protocol_folder{pr,1},'dmri79-offline')) ...
 %                     && ~(strcmp(sub{sb,1},'20181218-ST001-MNBCP513010-v01-1-16mo') && strcmp(protocol_folder{pr,1},'dmri79-nordic'))
 %                     && ~(strcmp(sub{sb,1},'20180419-ST001-MNBCP372377-v02-1-5mo') && strcmp(protocol_folder{pr,1},'dmri-6shell-offline')) ...
@@ -645,14 +657,17 @@ for ind = 1:size(tractometry_list,2)
 end
 tractometry_ylbl_pos = 1:size(tractometry_list,2);
 %% Results talbe of tractometry
-% tractometry_id = 1:size(tractometry_pos,2);
-% [tbl_tractometry, tbl_tractometry_p, tbl_tractometry_reduced, r_mov_tractometry, p_mov_tractometry] = build_table(tract_data(tractometry_pos,:,:,:),tractometry_id,protocol_name,age,mv_mean,tract_data_name(1,tractometry_pos));
+tractometry_id = 1:size(tractometry_pos,2);
+[tbl_tractometry, tbl_tractometry_p, tbl_tractometry_reduced, r_mov_tractometry, p_mov_tractometry] = build_table(tract_data(tractometry_pos,:,:,:),tractometry_id,protocol_name,age,mv_mean,tract_data_name(1,tractometry_pos));
 %% Test differences between JHU-atlas and tractography based results
-cov_jhu = cell2mat(tbl_dmri_jhu_reduced([3:8 11:16 19:24],4:3:28));
-cov_tract = cell2mat(tbl_dmri_tract_reduced([3:8 11:16 19:24],4:3:28));
-corr_jhu = cell2mat(tbl_dmri_jhu_reduced([3:8 11:16 19:24],2:3:26));
-corr_tract = cell2mat(tbl_dmri_tract_reduced([3:8 11:16 19:24],2:3:26));
+cov_jhu = cell2mat(tbl_dmri_jhu_reduced([3:8 11:16 19:24],4:3:end));
+cov_tract = cell2mat(tbl_dmri_tract_reduced([3:8 11:16 19:24],4:3:end));
+cov_tractometry = cell2mat(tbl_tractometry_reduced([3:8 11:16 19:24],4:3:end));
+corr_jhu = cell2mat(tbl_dmri_jhu_reduced([3:8 11:16 19:24],2:3:end-2));
+corr_tract = cell2mat(tbl_dmri_tract_reduced([3:8 11:16 19:24],2:3:end-2));
+corr_tractometry = cell2mat(tbl_tractometry_reduced([3:8 11:16 19:24],2:3:end-2));
 [cov_stat, corr_stat] = compare_atlas_with_tractography(cov_jhu,cov_tract,corr_jhu,corr_tract,r_mov_jhu,r_mov_tract);
+tractometry_stat = tractometry_stats(cov_tractometry,corr_tractometry,r_mov_tractometry);
 %% Extract subject-specific values (getsubvalue needs to be updated)
 % tbl_slf_sub3 = getsubvalue(3,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
 % tbl_slf_sub5 = getsubvalue(5,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
@@ -747,7 +762,7 @@ pause(0.2)
 h(5).fig=figure(5);
 set(h(5).fig,'Position',[50 50 1300 1100])
 draw_boxplot(fwhm,1,[1.40 2.8],voxel_edge,bmin,bmax);pause(0.1);
-draw_boxplot(tsnr,2,[0 33],voxel_edge,bmin,bmax);pause(0.1);
+draw_boxplot(tsnr,2,[0 34],voxel_edge,bmin,bmax);pause(0.1);
 print(fullfile(save_folder,'figure5'), '-dpng', '-r300')
 pause(0.2)
 %% Results vislualization - figure 6 - SNR SLF and CST
@@ -776,7 +791,7 @@ dmri_pos = [7 8 9];
 draw_matrixplot(age,data,age_lin,yfit,dmri_pos,protocol_name,protocol_marker,protocol_order,age_lbl,ylbl,ttle,3,3,[age_min age_max])
 print(fullfile(save_folder,'figure9-jhu'), '-dpng', '-r300')
 pause(0.2)
-%% Results visualization - figure 10-17
+%% Results visualization - figure 10-16
 measure_pos = [
         3 1 2
         4 5 6
@@ -810,13 +825,13 @@ for ind = 1:size(measure_pos,1)
         pause(0.2)
 end
 fig_ind = 9+ind;
-%% Results visualization - figure 18
+%% Results visualization - figure 17
 h(fig_ind+1).fig=figure(fig_ind+1);
-set(h(fig_ind+1).fig,'Position',[10 50 2530 650])
+set(h(fig_ind+1).fig,'Position',[10 50 2530 620])
 draw_cross_correlation_plot(tract_data,tract_data_name_dsi,tract_tractorder,data,data_name,data_tractorder,lnwdth,fntsz,protocol_marker,protocol_order)
 print(fullfile(save_folder,['figure' num2str(fig_ind+1)]), '-dpng', '-r300')
 pause(0.2)
-%% Results visualization - figure 19-21
+%% Results visualization - figure 18-20
 p_ttest_dmri_jhu = NaN*ones(2,4,3,size(data,1));
 dmri_pos = [2 3 6 1 5 4 7 8 9];
 
@@ -824,19 +839,19 @@ fignum=fig_ind+2;
 h(fignum).fig=figure(fignum);
 set(h(fignum).fig,'Position',fig_scatterplot_size)
 ylimits = [
-        0.28 0.5
-        0.45 0.61
-        0.45 0.66
-        0.16 0.45
+        0.30 0.49
+        0.47 0.60
+        0.49 0.66
+        0.18 0.45
         0.32 0.50
         0.25 0.52
         1.27 1.41
         1.2 1.7
-        1.36 2.36
+        1.36 2.1
         ];
 y1=1;
 y2=3;
-p_ttest_dmri_jhu(:,:,:,dmri_pos(y1:y2)) = plot_cat_scatter_loop(data,dmri_pos,dmri_pos,y1,y2,ttle,ylbl,[8 9],[1 4],0,ylimits,'dmri',protocol_name,protocol_marker,pthr,fntsz,lnwdth,clr_grey);
+p_ttest_dmri_jhu(:,:,:,dmri_pos(y1:y2)) = plot_cat_scatter_loop(data,dmri_pos,dmri_pos,y1,y2,ttle,ylbl,[8 9],0,0,ylimits,'dmri',protocol_name,protocol_marker,pthr,fntsz,lnwdth,clr_grey);
 print(fullfile(save_folder,['figure' num2str(fignum) '-jhu']), '-dpng', '-r300')
 pause(0.2)
 
@@ -851,8 +866,8 @@ ylimits = [
         0.37 0.6
         0.35 0.72
         1.00 1.355
-        1.0 1.45
-        1.1 1.8
+        1.1 1.45
+        1.3 1.8
         ];
 y1=4;
 y2=6;
@@ -865,21 +880,21 @@ h(fignum).fig=figure(fignum);
 set(h(fignum).fig,'Position',fig_scatterplot_size)
 ylimits = [
         0.25 0.40
-        0.3 0.72
-        0.4 1.6
+        0.35 0.72
+        0.6 1.5
         0.2 0.55
         0.38 0.72
-        0.2 0.8
-        0.17 0.26
-        0.1 0.21
-        0.05 0.21
+        0.2 0.72
+        0.17 0.25
+        0.1 0.18
+        0.07 0.13
         ];
 y1=7;
 y2=9;
 p_ttest_dmri_jhu(:,:,:,dmri_pos(y1:y2)) = plot_cat_scatter_loop(data,dmri_pos,dmri_pos,y1,y2,ttle,ylbl,5,[3 4],6,ylimits,'dmri',protocol_name,protocol_marker,pthr,fntsz,lnwdth,clr_grey);
 print(fullfile(save_folder,['figure' num2str(fignum) '-jhu']), '-dpng', '-r300')
 pause(0.2)
-%% Results visualization - figure 22-24 - tractography based dMRI
+%% Results visualization - figure 21-23 - tractography based dMRI
 p_ttest_tract = NaN*ones(2,4,3,size(tract_data,1));
 tract_pos = [
         find(strcmp(tract_data_name_dsi,'FA')==1)
@@ -901,12 +916,12 @@ ylimits = [
         0.26 0.40
         0.36 0.48
         0.35 0.50
-        0.13 0.38
-        0.25 0.43
-        0.15 0.42
-        1.20 1.42
+        0.13 0.35
+        0.25 0.40
+        0.15 0.40
+        1.21 1.33
         1.15 1.78
-        1.20 1.90
+        1.20 1.70
         ];
 y1=1;
 y2=3;
@@ -923,10 +938,10 @@ ylimits = [
         0.68 1.05
         0.58 0.85
         0.45 0.75
-        0.47 0.83
+        0.47 0.8
         1.05 1.31
-        0.92 1.42
-        1.05 1.52
+        0.95 1.42
+        1.13 1.51
         ];
 y1=4;
 y2=6;
@@ -938,32 +953,32 @@ fignum = fig_ind+7;
 h(fignum).fig=figure(fignum);
 set(h(fignum).fig,'Position',fig_scatterplot_size)
 ylimits = [
-        0.21 0.33
-        0.23 0.52
-        0.34 0.8
+        0.24 0.33
+        0.27 0.52
+        0.46 0.8
         0.24 0.45
         0.35 0.63
-        0.23 0.65
-        0.22 0.31
-        0.18 0.31
-        0.17 0.28
+        0.23 0.55
+        0.24 0.29
+        0.18 0.275
+        0.17 0.235
         ];
 y1=7;
 y2=9;
 p_ttest_tract(:,:,:,tract_pos(y1:y2)) = plot_cat_scatter_loop(tract_data,tract_pos,dmri_pos,y1,y2,ttle,ylbl,[2 3 8 9],[4 6],0,ylimits,'dmri',protocol_name,protocol_marker,pthr,fntsz,lnwdth,clr_grey);
 print(fullfile(save_folder,['figure' num2str(fignum) '-tract']), '-dpng', '-r300')
 pause(0.2)
-%% Results visualization - figure 23-28 - tractometry
+%% Results visualization - figure 24-27 - tractometry
 fignum = fig_ind+8;
 h(fignum).fig=figure(fignum);
 set(h(fignum).fig,'Position',fig_scatterplot_size)
 ylimits = [
-        62 100
+        65 100
         105 140
         100 134
         2e5 4.5e5
-        5e4 1e5
-        2.5e5 5e5
+        5.2e4 1e5
+        3e5 5e5
         0.6e6 1.5e6
         1.5e5 3.7e5
         0.95e6 1.85e6
@@ -979,14 +994,14 @@ h(fignum).fig=figure(fignum);
 set(h(fignum).fig,'Position',fig_scatterplot_size)
 ylimits = [
         18 45
-        62 82
+        64 82
         17 52
         2 3.2
-        1.64 1.78
+        1.65 1.76
         2.5 6.5
         2.2 3.4
-        5.2 7.7
-        2.5 4
+        5.2 7.5
+        2.6 3.9
         ];
 y1=4;
 y2=6;
@@ -998,12 +1013,12 @@ fignum = fig_ind+10;
 h(fignum).fig=figure(fignum);
 set(h(fignum).fig,'Position',fig_scatterplot_size)
 ylimits = [
-        27 35
-        17 23
-        33 45
+        27 34
+        17 22.5
+        34 44
         2e5 4.4e5
-        5e4 10e4
-        2e5 4.5e5
+        5e4 9.5e4
+        2.5e5 4.5e5
         0.45e4 3.5e4
         100 11000
         0.1e4 10e4
@@ -1018,7 +1033,7 @@ fignum = fig_ind+11;
 h(fignum).fig=figure(fignum);
 set(h(fignum).fig,'Position',fig_scatterplot_size)
 ylimits = [
-        32 43
+        32 44
         20 28
         49 60
         3.4e5 6.6e5
@@ -1132,15 +1147,6 @@ function [tbl, p_tbl, tbl2, r_mov, p_mov] = build_table(data,data_id,protocol_na
             for vr = 1:size(var_name,2)
                     tbl{1,3+2*(vr-1),z} = var_name{1,vr};
             end
-%         tbl{1,3,z} = 'FA';
-%         tbl{1,5,z} = 'MD';
-%         tbl{1,7,z} = 'RD';
-%         tbl{1,9,z} = 'AD';
-%         tbl{1,11,z} = 'fsum';
-%         tbl{1,13,z} = 'd';
-%         tbl{1,15,z} = 'kappa';
-%         tbl{1,17,z} = 'NDI';
-%         tbl{1,19,z} = 'ODI';
         tbl{2,1,z} = 'Mean / STD';
         tbl{8,1,z} = 'CoV [%]';
         tbl{14,1,z} = 'Corr-Age';
@@ -1179,15 +1185,21 @@ function [tbl, p_tbl, tbl2, r_mov, p_mov] = build_table(data,data_id,protocol_na
     tbl{1,1,3}='CC';
     
     tbl2 = cell(0,0);
+    pos_vec = 1:3;
+    if size(data,1) > 1
+            for val = 1:size(data,1)-1
+                    pos_vec = [pos_vec 2+3*val:3+3*val];
+            end
+    end
     for ind = 1:size(tbl,3)
-            tbl2(1,[1:3 5:6 8:9 11:12 14:15 17:18 20:21 23:24 26:27],ind) = tbl(1,2:end,ind);
+            tbl2(1,pos_vec,ind) = tbl(1,2:end,ind);
             tbl2{1,1,ind} = tbl{1,1,ind};
-            for ps = 1:9
+            for ps = 1:size(data,1)
                 tbl2{2,2+3*(ps-1),ind} = 'r'; tbl2{2,3+3*(ps-1),ind} = 'p'; tbl2{2,4+3*(ps-1),ind} = 'CoV';
             end
             tbl2(3:8,1,ind) = tbl(2:7,2,ind);
-            tbl2(3:8,[2:3 5:6 8:9 11:12 14:15 17:18 20:21 23:24 26:27],ind) = tbl(14:19,3:end,ind);
-            tbl2(3:8,[4:3:28],ind) = tbl(8:13,3:2:end-1,ind);
+            tbl2(3:8,pos_vec(2:end),ind) = tbl(14:19,3:end,ind);
+            tbl2(3:8,[4:3:pos_vec(end)+1],ind) = tbl(8:13,3:2:end-1,ind);
     end
     
     tbl = [tbl(:,:,1); tbl(:,:,2); tbl(:,:,3)];
@@ -1791,6 +1803,29 @@ function r_stat = estimate_corr_stat(r)
         r_stat(1,2) = std(abs(rr_all(:)),'omitnan');
 end
 
+function st = tractometry_stats(cov_mat,corr_mat,r_mov)
+        cov_online = cov_mat(1:3:end-2,:);
+        cov_offline = cov_mat(2:3:end-1,:);
+        cov_nordic = cov_mat(3:3:end,:);     
+        corr_online = corr_mat(1:3:end-2,:);
+        corr_offline = corr_mat(2:3:end-1,:);
+        corr_nordic = corr_mat(3:3:end,:);       
+        st(1,:) = estimate_expectation(cov_mat,cov_online,cov_offline,cov_nordic);
+        st(2,:) = estimate_expectation(corr_mat,corr_online,corr_offline,corr_nordic);
+        st(3,:) = estimate_corr_stat(r_mov);
+end
+
+function st = estimate_expectation(mat,online,offline,nordic)
+        st(1,1) = mean(mat(:),'omitnan');
+        st(1,2) = std(mat(:),'omitnan');
+        st(1,3) = mean(online(:),'omitnan');
+        st(1,4) = std(online(:),'omitnan');
+        st(1,5) = mean(offline(:),'omitnan');
+        st(1,6) = std(offline(:),'omitnan');
+        st(1,7) = mean(nordic(:),'omitnan');
+        st(1,8) = std(nordic(:),'omitnan');
+end
+
 function [cov_stat, corr_stat] = compare_atlas_with_tractography(cov_jhu,cov_tract,corr_jhu,corr_tract,r_mov_jhu,r_mov_tract)
         cov_diff = cov_tract - cov_jhu;
         cov_jhu_online = cov_jhu(1:3:end-2,:);
@@ -1860,8 +1895,8 @@ function [cov_stat, corr_stat] = compare_atlas_with_tractography(cov_jhu,cov_tra
 
         corr_stat(3,1) =mean(corr_diff(:),'omitnan');
         corr_stat(3,2) = std(corr_diff(:),'omitnan');
-        [~, corr_stat(6,1)] = ttest(corr_jhu(:),corr_tract(:));
-        corr_stat(6,2) = NaN;
+        [~, corr_stat(4,1)] = ttest(corr_jhu(:),corr_tract(:));
+        corr_stat(4,2) = NaN;
 
         corr_stat(1,3) = mean(abs(corr_jhu_online(:)),'omitnan');
         corr_stat(1,4) = std(abs(corr_jhu_online(:)),'omitnan');
@@ -1884,15 +1919,15 @@ function [cov_stat, corr_stat] = compare_atlas_with_tractography(cov_jhu,cov_tra
         corr_stat(3,7) = mean(corr_diff_nordic(:),'omitnan');
         corr_stat(3,8) = std(corr_diff_nordic(:),'omitnan');
 
-        corr_stat(4,:) = estimate_corr_stat(r_mov_jhu);
-        corr_stat(5,:) = estimate_corr_stat(r_mov_tract);
-
-        [~, corr_stat(6,3)] = ttest(corr_jhu_online(:),corr_tract_online(:));
-        corr_stat(6,4) = NaN;
-        [~, corr_stat(6,5)] = ttest(corr_jhu_offline(:),corr_tract_offline(:));
-        corr_stat(6,6) = NaN;
-        [~, corr_stat(6,7)] = ttest(corr_jhu_nordic(:),corr_tract_nordic(:));
-        corr_stat(6,8) = NaN;
+        [~, corr_stat(4,3)] = ttest(corr_jhu_online(:),corr_tract_online(:));
+        corr_stat(4,4) = NaN;
+        [~, corr_stat(4,5)] = ttest(corr_jhu_offline(:),corr_tract_offline(:));
+        corr_stat(4,6) = NaN;
+        [~, corr_stat(4,7)] = ttest(corr_jhu_nordic(:),corr_tract_nordic(:));
+        corr_stat(4,8) = NaN;
+        
+        corr_stat(5,:) = estimate_corr_stat(r_mov_jhu);
+        corr_stat(6,:) = estimate_corr_stat(r_mov_tract);
 end
 
 function p_ttest = plot_cat_scatter_loop(data,data_pos,ylbl_pos,y1,y2,ttle,ylbl,sbplymax,sbplymin,sbply,ylimits,modality,protocol_name,protocol_marker,pthr,fntsz,lnwdth,clr_grey)

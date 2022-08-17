@@ -37,7 +37,7 @@ for TRACT in Corticospinal_Tract_L Corticospinal_Tract_R Superior_Longitudinal_F
 				    folder="$PRCTL-offline"
 			    fi
 			    TRACTFILE=$RESULTFOLDER/$folder/$SUB/$DSIBASENAME/${TRACT}/bedpostX.${TRACT}
-			    if [ -f $TRACTFILE.stat.txt ]; then
+			    if [ -f $TRACTFILE.stat.txt ] && [ $SUB != "20181029-ST001-MNBCP439999-v04-2-20mo" ]; then
 			        NTRACT=$(cat $TRACTFILE.stat.txt | grep "^number of tracts" | cut -d$'\t' -f2)
 			        MLENGTH=$(cat $TRACTFILE.stat.txt | grep "^mean length(mm)" | cut -d$'\t' -f2)
 			        SPAN=$(cat $TRACTFILE.stat.txt | grep "^span(mm)" | cut -d$'\t' -f2)
