@@ -1,9 +1,10 @@
 % Useful commands:
 % sub(squeeze(tract_data(strcmp(tract_data_name_dsi,'branch_volume_mm3'),2,1,:))>4000,1)
+% area_end_regio = squeeze(tract_data(strcmp(tract_data_name_dsi,'total_area_of_end_regions_mm2'),strcmp(tract_tractorder,'cst'),:,:))';
 clear all; clc;
 close all;
 data_folder='/home/range1-raid1/labounek/data-on-porto';
-extract_data_filename='extract_data_updated_eddy_20220817.mat';
+extract_data_filename='extract_data_updated_eddy_20221013.mat';
 project_folder=fullfile(data_folder,'baby-infant');
 table_folder=fullfile(project_folder,'tables');
 jhu_roi = 'reconstruction_specific';
@@ -12,6 +13,10 @@ save_folder = fullfile(project_folder,'pictures','bcp_paper_export');
 % save_folder = fullfile(project_folder,'pictures','bcp_paper_export_same_jhu_roi');
 extract_data_file = fullfile(project_folder,'results',extract_data_filename);
 extract_data = 0;
+if extract_data ~= 1
+        load(extract_data_file)
+        extract_data = 0;
+end
 export_images = 1;
 pthr=0.05/7; % 7 paired t-tests per boxplot
 tract_voxel_ratio=16; % DSI Studio --atk input parameter
@@ -20,11 +25,111 @@ lnwdth=2;
 clr_grey = [1 1 1]*0.4;
 voxel_edge = 1.5;% mm i.e. voxel size edge
 FAx_vec = 0:0.01:1;
+% Set figure sizes
+fig_size_age_dependence = [50 50 1800 1280];
 fig_scatterplot_size=[50 50 1600 1200];
-fig_size_age_dependence = [50 50 1800 1350];
 
 addpath('/home/range1-raid1/labounek/toolbox/matlab/spm12');
 addpath('/home/range1-raid1/labounek/toolbox/matlab/path_functions');
+
+sub = {
+        '20180401-ST001-MNBCP981664-v03-1-8mo'
+        '20180408-ST001-MNBCP552990-v04-1-12mo'
+        '20180419-ST001-MNBCP372377-v02-1-5mo'
+        '20180423-ST001-MNBCP726893-v04-1-11mo'
+        '20180502-ST001-MNBCP439083-v02-1-4mo'
+        '20180504-ST001-MNBCP601017-v02-2-26mo'
+        '20180509-ST001-MNBCP933910-v03-1-15mo'
+        '20180510-ST001-MNBCP439999-v02-1-14mo'
+        '20180515-ST001-MNBCP629130-2-2-14mo'
+        '20180531-ST001-MNBCP470431-v06-1-24mo'
+        '20180605-ST001-MNBCP277066-v06-1-24mo'
+        '20180625-ST001-MNBCP805063-v06-2-24mo'
+        '20180711-ST001-MNBCP706050-v01-1-20mo'
+        '20180713-ST001-MNBCP380510-v01-1-19mo'
+        '20180718-ST001-MNBCP439083-v03-1-7mo'
+        '20180723-ST001-MNBCP629130-v03-1-17mo'
+        '20180724-ST001-MNBCP477045-v03-1-16mo'
+        '20180725-ST001-MNBCP372377-v03-1-8mo'
+        '20180806-ST001-MNBCP933910-v03-1-18mo'
+        '20180809-ST001-MNBCP985303-v01-1-15mo'
+        '20180810-ST001-MNBCP261266-v01-1-17mo'
+        '20180811-ST001-MNBCP938316-v03-1-8mo'
+        '20180813-ST001-MNBCP240615-v01-1-16mo'
+        '20180908-ST001-MNBCP830201-v02-1-15mo'
+        '20180913-ST001-MNBCP684448-v05-2-14mo'
+        '20180915-ST001-MNBCP887679-v02-1-4mo'
+        '20180921-ST001-MNBCP116056-v05-1-24mo'
+        '20180927-ST001-MNBCP458050-v01-1-6mo'
+        '20181027-ST001-MNBCP682023-v02-1-4mo'
+        '20181029-ST001-MNBCP439999-v04-2-20mo'
+        '20181113-ST001-MNBCP469900-v06-1-24mo'
+        '20181218-ST001-MNBCP513010-v01-1-16mo'
+        };
+
+age = [
+        8
+        12
+        5
+        11
+        4
+        26
+        15
+        14
+        14
+        24
+        24
+        24
+        20
+        19
+        7
+        17
+        16
+        8
+        18
+        15
+        17
+        8
+        16
+        15
+        14
+        4
+        24
+        6
+        4
+        20
+        24
+        16
+];
+
+protocol_folder = {
+        'dmri79'
+        'dmri79-offline'
+        'dmri79-nordic'
+        'dmri-6shell'
+        'dmri-6shell-offline'
+        'dmri-6shell-nordic'
+        };
+
+protocol_name = {
+        '2shell-online'
+        '2shell-offline'
+        '2shell-nordic'
+        '6shell-online'
+        '6shell-offline'
+        '6shell-nordic'
+        };
+
+protocol_marker = {
+        'cx'
+        'ms'
+        'kd'
+        'go'
+        'yv'
+        'r^'
+        };
+
+protocol_order = [1 2 4 5 3 6];
 
 tsnr_filename = {
     'dmri-6shell_tsnrdwibrain.tsv'
@@ -126,24 +231,7 @@ tract_keywords = {
         };
 tract_tractorder = {'slf','cst','cc'};
 
-% tract_cst_L_filename = {
-%         'dmri-6shell_dsistudio_Corticospinal_Tract_L.tsv'
-%         'dmri-6shell-offline_dsistudio_Corticospinal_Tract_L.tsv'
-%         'dmri-6shell-nordic_dsistudio_Corticospinal_Tract_L.tsv'
-%         'dmri79_dsistudio_Corticospinal_Tract_L.tsv'
-%         'dmri79-offline_dsistudio_Corticospinal_Tract_L.tsv'
-%         'dmri79-nordic_dsistudio_Corticospinal_Tract_L.tsv'
-%         };
-% 
-% tract_cst_R_filename = {
-%         'dmri-6shell_dsistudio_Corticospinal_Tract_R.tsv'
-%         'dmri-6shell-offline_dsistudio_Corticospinal_Tract_R.tsv'
-%         'dmri-6shell-nordic_dsistudio_Corticospinal_Tract_R.tsv'
-%         'dmri79_dsistudio_Corticospinal_Tract_R.tsv'
-%         'dmri79-offline_dsistudio_Corticospinal_Tract_R.tsv'
-%         'dmri79-nordic_dsistudio_Corticospinal_Tract_R.tsv'
-%         };
-
+%% Data extraction
 if extract_data == 1
     g = fittype('a-b*exp(-c*x)');
     fitorder=3;
@@ -154,105 +242,6 @@ if extract_data == 1
     trct_num=3;
     metr_num=6;
     whichdti='single-shell-1500';
-
-    sub = {
-        '20180401-ST001-MNBCP981664-v03-1-8mo'
-        '20180408-ST001-MNBCP552990-v04-1-12mo'
-        '20180419-ST001-MNBCP372377-v02-1-5mo'
-        '20180423-ST001-MNBCP726893-v04-1-11mo'
-        '20180502-ST001-MNBCP439083-v02-1-4mo'
-        '20180504-ST001-MNBCP601017-v02-2-26mo'
-        '20180509-ST001-MNBCP933910-v03-1-15mo'
-        '20180510-ST001-MNBCP439999-v02-1-14mo'
-        '20180515-ST001-MNBCP629130-2-2-14mo'
-        '20180531-ST001-MNBCP470431-v06-1-24mo'
-        '20180605-ST001-MNBCP277066-v06-1-24mo'
-        '20180625-ST001-MNBCP805063-v06-2-24mo'
-        '20180711-ST001-MNBCP706050-v01-1-20mo'
-        '20180713-ST001-MNBCP380510-v01-1-19mo'
-        '20180718-ST001-MNBCP439083-v03-1-7mo'
-        '20180723-ST001-MNBCP629130-v03-1-17mo'
-        '20180724-ST001-MNBCP477045-v03-1-16mo'
-        '20180725-ST001-MNBCP372377-v03-1-8mo'
-        '20180806-ST001-MNBCP933910-v03-1-18mo'
-        '20180809-ST001-MNBCP985303-v01-1-15mo'
-        '20180810-ST001-MNBCP261266-v01-1-17mo'
-        '20180811-ST001-MNBCP938316-v03-1-8mo'
-        '20180813-ST001-MNBCP240615-v01-1-16mo'
-        '20180908-ST001-MNBCP830201-v02-1-15mo'
-        '20180913-ST001-MNBCP684448-v05-2-14mo'
-        '20180915-ST001-MNBCP887679-v02-1-4mo'
-        '20180921-ST001-MNBCP116056-v05-1-24mo'
-        '20180927-ST001-MNBCP458050-v01-1-6mo'
-        '20181027-ST001-MNBCP682023-v02-1-4mo'
-        '20181029-ST001-MNBCP439999-v04-2-20mo'
-        '20181113-ST001-MNBCP469900-v06-1-24mo'
-        '20181218-ST001-MNBCP513010-v01-1-16mo'
-        };
-
-    age = [
-        8
-        12
-        5
-        11
-        4
-        26
-        15
-        14
-        14
-        24
-        24
-        24
-        20
-        19
-        7
-        17
-        16
-        8
-        18
-        15
-        17
-        8
-        16
-        15
-        14
-        4
-        24
-        6
-        4
-        20
-        24
-        16
-        ];
-
-    protocol_folder = {
-        'dmri79'
-        'dmri79-offline'
-        'dmri79-nordic'
-        'dmri-6shell'
-        'dmri-6shell-offline'
-        'dmri-6shell-nordic'
-        };
-
-    protocol_name = {
-        '2shell-online'
-        '2shell-offline'
-        '2shell-nordic'
-        '6shell-online'
-        '6shell-offline'
-        '6shell-nordic'
-        };
-
-    protocol_marker = {
-        'cx'
-        'ms'
-        'kd'
-        'go'
-        'yv'
-        'r^'
-        };
-
-    protocol_order = [1 2 4 5 3 6];
 
     age_stat = [mean(age) std(age)];
 
@@ -568,8 +557,6 @@ if extract_data == 1
         end
     end
     save(extract_data_file)
-else
-    load(extract_data_file)
 end
 %% Extract SNR and FWHM
 fwhm = build_measurements(table_folder,fwhm_filename,fwhm_label,fwhm_metric);
@@ -604,6 +591,9 @@ for trid = 1:size(tract_keywords,1)
 end
 tract_data_name_dsi = tract_data_name;
 tract_data_name = correct_tract_data_name(tract_data_name);
+% Exclude outlier in 2shell-online CSt tractography measurement (Streamlines for both sides appers fine but branch volume measure is 9400 for left side, i.e. some fail in DSI Studio value estimate)
+out_pos = squeeze(tract_data(strcmp(tract_data_name_dsi,'branch_volume_mm3'),strcmp(tract_tractorder,'cst'),strcmp(protocol_name,'2shell-online'),:))>10000;
+tract_data(strcmp(tract_data_name_dsi,'branch_volume_mm3'),strcmp(tract_tractorder,'cst'),strcmp(protocol_name,'2shell-online'),out_pos) = NaN;
 %% yfit on tract_data
 for pr = 1:size(protocol_folder,1)
         for metr = 1:size(tract_data,1)  
@@ -760,9 +750,9 @@ print(fullfile(save_folder,'figure4'), '-dpng', '-r300')
 pause(0.2)
 %% Results vislualization - figure 5 - FWHM and tSNR
 h(5).fig=figure(5);
-set(h(5).fig,'Position',[50 50 1300 1100])
+set(h(5).fig,'Position',[50 50 400 550])
 draw_boxplot(fwhm,1,[1.40 2.8],voxel_edge,bmin,bmax);pause(0.1);
-draw_boxplot(tsnr,2,[0 34],voxel_edge,bmin,bmax);pause(0.1);
+draw_boxplot(tsnr,2,[10 34],voxel_edge,bmin,bmax);pause(0.1);
 print(fullfile(save_folder,'figure5'), '-dpng', '-r300')
 pause(0.2)
 %% Results vislualization - figure 6 - SNR SLF and CST
@@ -884,10 +874,10 @@ ylimits = [
         0.6 1.5
         0.2 0.55
         0.38 0.72
-        0.2 0.72
+        0.2 0.7
         0.17 0.25
-        0.1 0.18
-        0.07 0.13
+        0.11 0.18
+        0.075 0.13
         ];
 y1=7;
 y2=9;
@@ -921,7 +911,7 @@ ylimits = [
         0.15 0.40
         1.21 1.33
         1.15 1.78
-        1.20 1.70
+        1.35 1.70
         ];
 y1=1;
 y2=3;
@@ -965,7 +955,7 @@ ylimits = [
         ];
 y1=7;
 y2=9;
-p_ttest_tract(:,:,:,tract_pos(y1:y2)) = plot_cat_scatter_loop(tract_data,tract_pos,dmri_pos,y1,y2,ttle,ylbl,[2 3 8 9],[4 6],0,ylimits,'dmri',protocol_name,protocol_marker,pthr,fntsz,lnwdth,clr_grey);
+p_ttest_tract(:,:,:,tract_pos(y1:y2)) = plot_cat_scatter_loop(tract_data,tract_pos,dmri_pos,y1,y2,ttle,ylbl,[2 3 8],[4 6],0,ylimits,'dmri',protocol_name,protocol_marker,pthr,fntsz,lnwdth,clr_grey);
 print(fullfile(save_folder,['figure' num2str(fignum) '-tract']), '-dpng', '-r300')
 pause(0.2)
 %% Results visualization - figure 24-27 - tractometry
@@ -1020,7 +1010,7 @@ ylimits = [
         5e4 9.5e4
         2.5e5 4.5e5
         0.45e4 3.5e4
-        100 11000
+        100 6000
         0.1e4 10e4
         ];
 y1=7;
@@ -1291,7 +1281,9 @@ end
 function p = plot_cat_scatter(data,marker,data_name,ylbl,ttle,ylimits,pthr,fntsz,lnwdth,clr_grey,modality)
         df_thr = 2.5;
         if strcmp(modality,'dmri')
-                if ylimits(2)<=0.5
+                if ylimits(2)<=0.23
+                        psn = 0.0019;
+                elseif ylimits(2)<=0.5
                         psn = 0.0038;
                 elseif ylimits(2)<=0.7
                         psn = 0.0055;
@@ -1651,11 +1643,15 @@ function draw_boxplot(measure,sb,ylimits,voxel_edge,bmin,bmax)
             group_num = group_num + 1;
         end
     end
-    subplot(2,5,(sb-1)*5+[3:5])
-    hold on
-    if strcmp(measure.metric,'FWHM [mm]')
-        draw_voxel_body_diagonal(voxel_edge,bmin,bmax,median(xtickpos_6shell));
+    if ~strcmp(measure.metric,'FWHM [mm]') && ~strcmp(measure.metric,'tSNR')
+            subplot(2,5,(sb-1)*5+[3:5])
+    else
+            subplot(2,2,(sb-1)*2+2)
     end
+    hold on
+%     if strcmp(measure.metric,'FWHM [mm]')
+%         draw_voxel_body_diagonal(voxel_edge,bmin,bmax,median(xtickpos_6shell));
+%     end
     if sb == 1
         xticklbl=' ';
         title('6-shell')
@@ -1664,9 +1660,12 @@ function draw_boxplot(measure,sb,ylimits,voxel_edge,bmin,bmax)
         xlabel('b [s/mm^2]')
     end
     boxplot_graph(data,group,[ 1:3 5:7 9:11 13:15 17:19 21:23 25:27], xtickpos_6shell,xticklbl,color,ylimits)
-    if sb == 2 && strcmp(measure.metric,'tSNR')
-            draw_boxplot_legend(measure.label,[color1(end:-1:1,:); color2(end:-1:1,:)],'northeast')
+    if strcmp(measure.metric,'FWHM [mm]') || strcmp(measure.metric,'tSNR')
+            xlim([0.5 3.5])
     end
+%     if sb == 2 && strcmp(measure.metric,'tSNR')
+%             draw_boxplot_legend(measure.label,[color1(end:-1:1,:); color2(end:-1:1,:)],'northeast')
+%     end
     hold off
     pause(0.1)
     
@@ -1681,11 +1680,15 @@ function draw_boxplot(measure,sb,ylimits,voxel_edge,bmin,bmax)
             group_num = group_num + 1;
         end
     end
-    subplot(2,5,(sb-1)*5+[1:2])
-    hold on
-    if strcmp(measure.metric,'FWHM [mm]')
-        draw_voxel_body_diagonal(voxel_edge,bmin,bmax,median(xtickpos_2shell))     
+    if ~strcmp(measure.metric,'FWHM [mm]') && ~strcmp(measure.metric,'tSNR')
+            subplot(2,5,(sb-1)*5+[1:2])
+    else
+            subplot(2,2,(sb-1)*2+1)
     end
+    hold on
+%     if strcmp(measure.metric,'FWHM [mm]')
+%         draw_voxel_body_diagonal(voxel_edge,bmin,bmax,median(xtickpos_2shell))     
+%     end
      if sb == 1
         title('2-shell')
         xticklbl=' ';
@@ -1694,7 +1697,10 @@ function draw_boxplot(measure,sb,ylimits,voxel_edge,bmin,bmax)
         xlabel('b [s/mm^2]')
     end
     boxplot_graph(data,group,[ 1:3 5:7 9:11], xtickpos_2shell,xticklbl,color,ylimits)
-    if sb == 2 && strcmp(measure.metric,'Inverse noise variance (CST)')
+    if strcmp(measure.metric,'FWHM [mm]') || strcmp(measure.metric,'tSNR')
+            xlim([0.5 3.5])
+    end
+    if strcmp(measure.metric,'Inverse noise variance (CC)') || strcmp(measure.metric,'Inverse noise variance (CST)')
             draw_boxplot_legend(measure.label,[color1(end:-1:1,:); color2(end:-1:1,:)],'northwest')
     end
     ylabel(measure.metric)
