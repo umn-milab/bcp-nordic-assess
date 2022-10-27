@@ -658,6 +658,28 @@ corr_tract = cell2mat(tbl_dmri_tract_reduced([3:8 11:16 19:24],2:3:end-2));
 corr_tractometry = cell2mat(tbl_tractometry_reduced([3:8 11:16 19:24],2:3:end-2));
 [cov_stat, corr_stat] = compare_atlas_with_tractography(cov_jhu,cov_tract,corr_jhu,corr_tract,r_mov_jhu,r_mov_tract);
 tractometry_stat = tractometry_stats(cov_tractometry,corr_tractometry,r_mov_tractometry);
+%% Identify candidate for a biomarker of early developing brain
+% tbl_dmri_jhu_reduced{2,1}='';tbl_dmri_jhu_reduced{10,1}='';tbl_dmri_jhu_reduced{18,1}='';
+% biomarker_d_jhu_corr_age = cell2mat(tbl_dmri_jhu_reduced(contains(tbl_dmri_jhu_reduced(:,1),'-nordic'),strcmp(tbl_dmri_jhu_reduced(1,:),'d')));
+% biomarker_d_jhu_corr_age = [ mean(biomarker_d_jhu_corr_age) std(biomarker_d_jhu_corr_age) ];
+
+[biomarker.d_jhu_corr_age, biomarker.d_jhu_cov] = identify_biomarker(tbl_dmri_jhu_reduced,'d');
+[biomarker.d_tract_corr_age, biomarker.d_tract_cov] = identify_biomarker(tbl_dmri_tract_reduced,'d');
+[biomarker.odi_jhu_corr_age, biomarker.odi_jhu_cov] = identify_biomarker(tbl_dmri_jhu_reduced,'ODI');
+[biomarker.odi_tract_corr_age, biomarker.odi_tract_cov] = identify_biomarker(tbl_dmri_tract_reduced,'ODI');
+[biomarker.elongation_tractometry_corr_age, biomarker.elongation_tractometry_cov] = identify_biomarker(tbl_tractometry_reduced,'Elongation');
+[biomarker.diameter_tractometry_corr_age, biomarker.diameter_tractometry_cov] = identify_biomarker(tbl_tractometry_reduced,'Diameter [mm]');
+[biomarker.trunkvolume_tractometry_corr_age, biomarker.trunkvolume_tractometry_cov] = identify_biomarker(tbl_tractometry_reduced,'Trunk volume [mm^3]');
+[biomarker.branchvolume_tractometry_corr_age, biomarker.branchvolume_tractometry_cov] = identify_biomarker(tbl_tractometry_reduced,'Branch volume [mm^3]');
+
+biomarker.tbl = [
+        biomarker.d_jhu_cov biomarker.d_jhu_corr_age;
+        biomarker.d_tract_cov biomarker.d_tract_corr_age;
+        biomarker.odi_jhu_cov biomarker.odi_jhu_corr_age;
+        biomarker.odi_tract_cov biomarker.odi_tract_corr_age;
+        biomarker.elongation_tractometry_cov biomarker.elongation_tractometry_corr_age;
+        biomarker.diameter_tractometry_cov biomarker.diameter_tractometry_corr_age
+        ];
 %% Extract subject-specific values (getsubvalue needs to be updated)
 % tbl_slf_sub3 = getsubvalue(3,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
 % tbl_slf_sub5 = getsubvalue(5,'slf',sub,protocol_name,slf_mean_f1,slf_mean_f2,slf_mean_f3,slf_mean_d,slf_dispersion2,slf_dispersion3);
@@ -1120,7 +1142,7 @@ function draw_kernels(xvec,kernels,marker,xlimits,labels,fntsz,lnwdth,xlbl,ylbl)
         end
         hold off
         grid on
-        legend(H([4:6 1:3]),labels)
+%         legend(H([4:6 1:3]),labels)
         xlim(xlimits)
         xlabel(xlbl)
         ylabel(ylbl)
@@ -1700,9 +1722,9 @@ function draw_boxplot(measure,sb,ylimits,voxel_edge,bmin,bmax)
     if strcmp(measure.metric,'FWHM [mm]') || strcmp(measure.metric,'tSNR')
             xlim([0.5 3.5])
     end
-    if strcmp(measure.metric,'Inverse noise variance (CC)') || strcmp(measure.metric,'Inverse noise variance (CST)')
-            draw_boxplot_legend(measure.label,[color1(end:-1:1,:); color2(end:-1:1,:)],'northwest')
-    end
+%     if strcmp(measure.metric,'Inverse noise variance (CC)') || strcmp(measure.metric,'Inverse noise variance (CST)')
+%             draw_boxplot_legend(measure.label,[color1(end:-1:1,:); color2(end:-1:1,:)],'northwest')
+%     end
     ylabel(measure.metric)
     hold off
 end
@@ -1971,6 +1993,19 @@ function p_ttest = plot_cat_scatter_loop(data,data_pos,ylbl_pos,y1,y2,ttle,ylbl,
                 end
                 yy = yy + 1;
         end
+end
+
+function [marker_corr_age, marker_cov] = identify_biomarker(tbl_reduced,marker_name)
+        tbl_reduced{2,1}='';tbl_reduced{10,1}='';tbl_reduced{18,1}='';
+        online = cell2mat(tbl_reduced(contains(tbl_reduced(:,1),'-online'),strcmp(tbl_reduced(1,:),marker_name)));
+        offline = cell2mat(tbl_reduced(contains(tbl_reduced(:,1),'-offline'),strcmp(tbl_reduced(1,:),marker_name)));
+        nordic = cell2mat(tbl_reduced(contains(tbl_reduced(:,1),'-nordic'),strcmp(tbl_reduced(1,:),marker_name)));
+        marker_corr_age = [ mean(online) std(online) mean(offline) std(offline) mean(nordic) std(nordic) ];
+        
+        online = cell2mat(tbl_reduced(contains(tbl_reduced(:,1),'-online'),find(strcmp(tbl_reduced(1,:),marker_name)==1)+2));
+        offline = cell2mat(tbl_reduced(contains(tbl_reduced(:,1),'-offline'),find(strcmp(tbl_reduced(1,:),marker_name)==1)+2));
+        nordic = cell2mat(tbl_reduced(contains(tbl_reduced(:,1),'-nordic'),find(strcmp(tbl_reduced(1,:),marker_name)==1)+2));
+        marker_cov = [ mean(online) std(online) mean(offline) std(offline) mean(nordic) std(nordic) ];       
 end
 
 function tbl = getsubvalue(sbid,roi,sub,protocol_name,mean_f1,mean_f2,mean_f3,...
