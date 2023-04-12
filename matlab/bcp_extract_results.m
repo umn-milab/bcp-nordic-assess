@@ -621,6 +621,7 @@ dmri_id = [find(strcmp(data_name,'FA')==1)
         find(strcmp(data_name,'ndi')==1)
         find(strcmp(data_name,'odi')==1)]'; % FA, MD, RD, AD, fsum, d , kappa, NDI and ODI indexes in data variable
 [tbl_dmri_jhu, tbl_dmri_jhu_p, tbl_dmri_jhu_reduced, r_mov_jhu, p_mov_jhu] = build_table(data,dmri_id,protocol_name,age,mv_mean,{'FA' 'MD' 'RD' 'AD' 'fsum' 'd' 'kappa' 'NDI' 'ODI'});
+reproducibility_dmri_jhu = assess_reproducibility(data,dmri_id,protocol_name,{'FA' 'MD' 'RD' 'AD' 'fsum' 'd' 'kappa' 'NDI' 'ODI'});
 %% Results talbe of microstructural measurements derived by tractography
 tractdmri_pos = [
         find(strcmp(tract_data_name_dsi,'FA')==1)
@@ -635,6 +636,7 @@ tractdmri_pos = [
         ]';
 tractdmri_id = 1:size(tractdmri_pos,2); % FA, MD, RD, AD, fsum, d , kappa, NDI and ODI indexes in data variable [21 24 25 23 22 26 27 28 30]
 [tbl_dmri_tract, tbl_dmri_tract_p, tbl_dmri_tract_reduced, r_mov_tract, p_mov_tract] = build_table(tract_data(tractdmri_pos,:,:,:),tractdmri_id,protocol_name,age,mv_mean,{'FA' 'MD' 'RD' 'AD' 'fsum' 'd' 'kappa' 'NDI' 'ODI'});
+reproducibility_dmri_tract = assess_reproducibility(tract_data(tractdmri_pos,:,:,:),tractdmri_id,protocol_name,{'FA' 'MD' 'RD' 'AD' 'fsum' 'd' 'kappa' 'NDI' 'ODI'});
 %% Definhe tractometry variables and positions
 tractometry_list = {'mean_length_mm' 'volume_mm3' 'number_of_tracts' 'span_mm' 'curl' 'elongation' ...
         'diameter_mm' 'trunk_volume_mm3' 'branch_volume_mm3' 'total_radius_of_end_regions_mm' 'total_surface_area_mm2' 'total_area_of_end_regions_mm2'};
@@ -649,6 +651,7 @@ tractometry_ylbl_pos = 1:size(tractometry_list,2);
 %% Results talbe of tractometry
 tractometry_id = 1:size(tractometry_pos,2);
 [tbl_tractometry, tbl_tractometry_p, tbl_tractometry_reduced, r_mov_tractometry, p_mov_tractometry] = build_table(tract_data(tractometry_pos,:,:,:),tractometry_id,protocol_name,age,mv_mean,tract_data_name(1,tractometry_pos));
+reproducibility_tractometry = assess_reproducibility(tract_data(tractometry_pos,:,:,:),tractometry_id,protocol_name,tract_data_name(1,tractometry_pos));
 %% Test differences between JHU-atlas and tractography based results
 cov_jhu = cell2mat(tbl_dmri_jhu_reduced([3:8 11:16 19:24],4:3:end));
 cov_tract = cell2mat(tbl_dmri_tract_reduced([3:8 11:16 19:24],4:3:end));
@@ -1148,6 +1151,34 @@ function draw_kernels(xvec,kernels,marker,xlimits,labels,fntsz,lnwdth,xlbl,ylbl)
         ylabel(ylbl)
         set(gca,'LineWidth',lnwdth,...
              'FontSize',fntsz)
+end
+
+function reproducibility = assess_reproducibility(data,data_id,protocol_name,var_name)
+        s = zeros(size(data,4),size(data,1),size(data,2),3);
+        for z = 1:size(data,2)
+%                 for vr = 1:size(var_name,2)
+%                         tbl{1,3+2*(vr-1),z} = var_name{1,vr};
+%                 end
+                for x = 1:size(data,4)
+                        for y = 1:size(data,1)
+                                for prt = 1:3
+                                        E2shell = squeeze(data(data_id(y),z,prt,x));
+                                        E6shell = squeeze(data(data_id(y),z,prt+3,x));
+                                        s(x,y,z,prt) = ( 1 - E2shell/E6shell) * 100;
+                                end
+                        end
+                end
+        end
+       s = squeeze([s(:,:,1,:); s(:,:,2,:); s(:,:,3,:)]);
+       reproducibility.mean = squeeze(mean(s,1,'omitnan'));
+       reproducibility.std = squeeze(std(s,1,'omitnan'));
+       reproducibility.GlobalAbsoluteMean = mean(abs(reproducibility.mean),1);
+       reproducibility.GlobalAbsoluteSTD = std(abs(reproducibility.mean),1);
+       reproducibility.GlobalAbsoluteMedian = median(abs(reproducibility.mean),1);
+       reproducibility.GlobalAbsoluteMin = min(abs(reproducibility.mean),[],1);
+       reproducibility.GlobalAbsoluteMax = max(abs(reproducibility.mean),[],1);
+       reproducibility.var_name = var_name;
+       reproducibility.protocol_name = protocol_name;
 end
 
 function [tbl, p_tbl, tbl2, r_mov, p_mov] = build_table(data,data_id,protocol_name,age,movement,var_name)
@@ -1875,6 +1906,14 @@ function [cov_stat, corr_stat] = compare_atlas_with_tractography(cov_jhu,cov_tra
         cov_stat(3,2) = std(cov_diff(:),'omitnan');
         [~, cov_stat(4,1)] = ttest(cov_jhu(:),cov_tract(:));
         cov_stat(4,2) = NaN;
+        cov_stat(5,1) = median(cov_jhu(:),'omitnan');
+        cov_stat(5,2) = NaN;
+        cov_stat(6,1) = min(cov_jhu(:));
+        cov_stat(6,2) = max(cov_jhu(:));
+        cov_stat(7,1) = median(cov_tract(:),'omitnan');
+        cov_stat(7,2) = NaN;
+        cov_stat(8,1) = min(cov_tract(:));
+        cov_stat(8,2) = max(cov_tract(:));
 
         cov_stat(1,3) = mean(cov_jhu_online(:),'omitnan');
         cov_stat(1,4) = std(cov_jhu_online(:),'omitnan');
@@ -1903,7 +1942,34 @@ function [cov_stat, corr_stat] = compare_atlas_with_tractography(cov_jhu,cov_tra
         cov_stat(4,6) = NaN;
         [~, cov_stat(4,7)] = ttest(cov_jhu_nordic(:),cov_tract_nordic(:));
         cov_stat(4,8) = NaN;
+        
+        cov_stat(5,3) = median(cov_jhu_online(:),'omitnan');
+        cov_stat(5,4) = NaN;
+        cov_stat(5,5) = median(cov_jhu_offline(:),'omitnan');
+        cov_stat(5,6) = NaN;
+        cov_stat(5,7) = median(cov_jhu_nordic(:),'omitnan');
+        cov_stat(5,8) = NaN;
+        
+        cov_stat(6,3) = min(cov_jhu_online(:));
+        cov_stat(6,4) = max(cov_jhu_online(:));
+        cov_stat(6,5) = min(cov_jhu_offline(:));
+        cov_stat(6,6) = max(cov_jhu_offline(:));
+        cov_stat(6,7) = min(cov_jhu_nordic(:));
+        cov_stat(6,8) = max(cov_jhu_nordic(:));
 
+        cov_stat(7,3) = median(cov_tract_online(:),'omitnan');
+        cov_stat(7,4) = NaN;
+        cov_stat(7,5) = median(cov_tract_offline(:),'omitnan');
+        cov_stat(7,6) = NaN;
+        cov_stat(7,7) = median(cov_tract_nordic(:),'omitnan');
+        cov_stat(7,8) = NaN;
+        
+        cov_stat(8,3) = min(cov_tract_online(:));
+        cov_stat(8,4) = max(cov_tract_online(:));
+        cov_stat(8,5) = min(cov_tract_offline(:));
+        cov_stat(8,6) = max(cov_tract_offline(:));
+        cov_stat(8,7) = min(cov_tract_nordic(:));
+        cov_stat(8,8) = max(cov_tract_nordic(:));
 
         corr_diff = corr_tract - corr_jhu;
         corr_jhu_online = corr_jhu(1:3:end-2,:);
