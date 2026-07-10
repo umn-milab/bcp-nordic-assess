@@ -39,7 +39,7 @@ for SUB in `ls -d 20*mo`; do
 			elif [ $donordic -eq 2 ] && [ $PRCTL == "dmri79" ];then
 				folder="$PRCTL-offline"
 			fi
-			if [ -f $RESULTFOLDER/tsnr-$folder/$SUB/tsnrdwibrain.tsv ]; then
+			if [ -f $RESULTFOLDER/tsnr-$folder/$SUB/tsnrdwibrain.tsv ] && [ $SUB != "20181029-ST001-MNBCP439999-v04-2-20mo" ]; then
 				tail -n 1 $RESULTFOLDER/tsnr-$folder/$SUB/tsnrdwibrain.tsv >> $RESULTFOLDER/${folder}_tsnrdwibrain.tsv
 				tail -n 1 $RESULTFOLDER/tsnr-$folder/$SUB/fwhm.tsv >> $RESULTFOLDER/${folder}_fwhm.tsv
 			else
