@@ -3,12 +3,13 @@
 % area_end_regio = squeeze(tract_data(strcmp(tract_data_name_dsi,'total_area_of_end_regions_mm2'),strcmp(tract_tractorder,'cst'),:,:))';
 clear all; clc;
 close all;
-data_folder='/home/range1-raid1/labounek/data-on-porto';
-extract_data_filename='extract_data_updated_eddy_20221013.mat';
+data_folder='/home/naxos3-raid1/labounek/data-on-porto';
+% extract_data_filename='extract_data_updated_eddy_20221013.mat';
+extract_data_filename='extract_data_updated_eddy_20261103.mat';
 project_folder=fullfile(data_folder,'baby-infant');
 table_folder=fullfile(project_folder,'tables');
 jhu_roi = 'reconstruction_specific';
-save_folder = fullfile(project_folder,'pictures','bcp_paper_export');
+save_folder = fullfile(project_folder,'pictures','bcp_paper_export_20261103');
 % jhu_roi = 'same'; % Use NORDIC JHU mask for JHU-atlas based dMRI value extraction
 % save_folder = fullfile(project_folder,'pictures','bcp_paper_export_same_jhu_roi');
 extract_data_file = fullfile(project_folder,'results',extract_data_filename);
@@ -29,8 +30,8 @@ FAx_vec = 0:0.01:1;
 fig_size_age_dependence = [50 50 1800 1280];
 fig_scatterplot_size=[50 50 1600 1200];
 
-addpath('/home/range1-raid1/labounek/toolbox/matlab/spm12');
-addpath('/home/range1-raid1/labounek/toolbox/matlab/path_functions');
+addpath('/home/naxos3-raid1/labounek/toolbox/matlab/spm12');
+addpath('/home/naxos3-raid1/labounek/toolbox/matlab/path_functions');
 
 sub = {
         '20180401-ST001-MNBCP981664-v03-1-8mo'
@@ -2066,6 +2067,9 @@ function [marker_corr_age, marker_cov] = identify_biomarker(tbl_reduced,marker_n
         online = cell2mat(tbl_reduced(contains(tbl_reduced(:,1),'-online'),strcmp(tbl_reduced(1,:),marker_name)));
         offline = cell2mat(tbl_reduced(contains(tbl_reduced(:,1),'-offline'),strcmp(tbl_reduced(1,:),marker_name)));
         nordic = cell2mat(tbl_reduced(contains(tbl_reduced(:,1),'-nordic'),strcmp(tbl_reduced(1,:),marker_name)));
+        online = abs(online);
+        offline = abs(offline);
+        nordic = abs(nordic);
         marker_corr_age = [ mean(online) std(online) mean(offline) std(offline) mean(nordic) std(nordic) ];
         
         online = cell2mat(tbl_reduced(contains(tbl_reduced(:,1),'-online'),find(strcmp(tbl_reduced(1,:),marker_name)==1)+2));
